@@ -307,7 +307,7 @@ Output: Annotated video frame F_out, Posture score S_total, Feedback queue Q_cue
     ]
     table(t4_rows, [2.3, 1.2, 1.2, 1.5])
 
-    p("The ablation results confirm that dynamic bilateral role detection is essential (+12.7% accuracy boost), preventing false alarms when users change which leg they lunge with. Furthermore, calculating spatial joint angles proved vastly superior to raw Euclidean coordinate distances (+15.3% accuracy boost), because angle measurements do not change when a person stands closer or farther from the camera.")
+    p("The ablation results confirm that dynamic bilateral role detection is essential (+12.7% accuracy boost), preventing false alarms when users change which leg they lunge with. Equally important, calculating spatial joint angles proved vastly superior to raw Euclidean coordinate distances (+15.3% accuracy boost), because angle measurements do not change when a person stands closer or farther from the camera.")
 
     # ================= PAGE 9 =================
     h1("5. Discussion and Practical Limitations")
