@@ -49,9 +49,9 @@ html, body, [class*="css"], [class*="st-"] {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
 }
 
-/* ── Hide default Streamlit chrome ── */
-#MainMenu, footer, header { visibility: hidden; }
-.stDeployButton { display: none; }
+/* ── Hide default Streamlit chrome (keep sidebar toggle accessible) ── */
+#MainMenu, footer, .stDeployButton, div[data-testid="stToolbar"] { display: none !important; }
+header[data-testid="stHeader"] { background: transparent !important; }
 
 /* ── App background ── */
 .stApp {
@@ -130,7 +130,7 @@ section[data-testid="stSidebar"] .block-container {
     margin-bottom: 4px;
 }
 .page-header-title {
-    font-size: 26px; font-weight: 800; color: #111827;
+    font-size: 26px; font-weight: 800; color: #111827 !important;
     letter-spacing: -0.5px; line-height: 1.2; margin: 0;
 }
 .page-header-subtitle {
@@ -157,6 +157,7 @@ section[data-testid="stSidebar"] .block-container {
 .stat-card-label {
     font-size: 11.5px; font-weight: 600; color: #9CA3AF;
     text-transform: uppercase; letter-spacing: 0.06em;
+    padding-right: 46px;
 }
 .stat-card-value {
     font-size: 30px; font-weight: 800; color: #111827;
@@ -356,6 +357,18 @@ section[data-testid="stSidebar"] .block-container {
 .empty-state-desc  { font-size: 13.5px; }
 
 /* ══ OVERRIDE STREAMLIT ══ */
+section[data-testid="stSidebar"] .stButton {
+    margin-bottom: -8px !important;
+}
+section[data-testid="stSidebar"] .stButton > button {
+    padding: 0.38rem 0.75rem !important;
+    min-height: 36px !important;
+}
+section[data-testid="stSidebar"] .stCheckbox label p,
+section[data-testid="stSidebar"] .stSlider label p,
+section[data-testid="stSidebar"] .stSelectbox label p {
+    color: #374151 !important;
+}
 section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
     background: #ECFDF5 !important;
     color: #059669 !important;
@@ -593,9 +606,9 @@ def page_dashboard():
     # ── KPI row ───────────────────────────────────────────────────────────────
     c1, c2, c3, c4 = st.columns(4)
     kpis = [
-        (c1, "Total Sessions",    str(st.session_state.total_sessions),   "▲ 2 this week",  "up",  "#3B82F6", "#EFF6FF", "🗓️"),
-        (c2, "Avg Accuracy",      "84%",                                   "▲ 3% vs last wk","up",  "#059669", "#ECFDF5", "🎯"),
-        (c3, "Practice Time",     f"{st.session_state.total_practice_min}m","▲ 18 min",      "up",  "#7C3AED", "#F5F3FF", "⏱️"),
+        (c1, "Total Sessions",    str(st.session_state.total_sessions),   "2 this week",  "up",  "#3B82F6", "#EFF6FF", "🗓️"),
+        (c2, "Avg Accuracy",      "84%",                                   "3% vs last wk","up",  "#059669", "#ECFDF5", "🎯"),
+        (c3, "Practice Time",     f"{st.session_state.total_practice_min}m","18 min",      "up",  "#7C3AED", "#F5F3FF", "⏱️"),
         (c4, "Current Streak",    f"{st.session_state.current_streak}d",   "Personal best!","neutral","#D97706","#FFFBEB","🔥"),
     ]
     for col, label, val, delta, dir_, accent, bg, icon in kpis:
