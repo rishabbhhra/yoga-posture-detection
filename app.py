@@ -467,28 +467,35 @@ for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
 
-# ── Seeded weekly data ─────────────────────────────────────────────────────
+# ── Seeded baseline data (blended with live session_history when available) ───
 WEEK_SCORES  = [78, 82, 0, 90, 85, 88, 0]   # 0 = rest day
 WEEK_DAYS    = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-POSE_EMOJIS  = {
-    "Tadasana": "🧍", "Tree Pose": "🌳", "Warrior II": "⚔️",
-    "Warrior I": "🏹", "Triangle Pose": "🔺", "Downward Dog": "🐕",
-    "Cobra Pose": "🐍", "Chair Pose": "🪑", "Plank Pose": "📏",
-    "Child's Pose": "🧒",
-}
 DIFFICULTY_COLORS = {
     "Beginner": "pill-green",
     "Beginner - Intermediate": "pill-blue",
     "Intermediate": "pill-amber",
     "Beginner (Restorative)": "pill-purple",
 }
-RECENT_ACTIVITY = [
+BASELINE_ACTIVITY = [
     {"pose": "Warrior II",   "time": "Today, 10:12 AM", "score": 88, "dur": "5 min"},
     {"pose": "Downward Dog", "time": "Today, 10:05 AM", "score": 93, "dur": "3 min"},
     {"pose": "Tadasana",     "time": "Yesterday, 7:45 AM", "score": 76, "dur": "2 min"},
     {"pose": "Chair Pose",   "time": "Yesterday, 7:40 AM", "score": 81, "dur": "4 min"},
     {"pose": "Tree Pose",    "time": "2 days ago, 8:00 AM", "score": 69, "dur": "3 min"},
 ]
+
+SVG_ICONS = {
+    "logo": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 9v6m0 0-4 5m4-5 4 5M7 12l5-2 5 2"/></svg>',
+    "sessions": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    "accuracy": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#059669"/></svg>',
+    "duration": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    "streak": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    "camera": '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    "upload": '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    "chart": '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    "search": '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    "alert": '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+}
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -546,8 +553,8 @@ def render_progress(value: float, color: str = "#059669", height: int = 8):
 def render_sidebar():
     with st.sidebar:
         # Brand
-        _h("""<div class="sidebar-brand">
-            <div class="sidebar-brand-icon">🧘</div>
+        _h(f"""<div class="sidebar-brand">
+            <div class="sidebar-brand-icon">{SVG_ICONS["logo"]}</div>
             <div>
                 <div class="sidebar-brand-text">YogaVision AI</div>
                 <div class="sidebar-brand-sub">Posture Intelligence</div>
@@ -555,19 +562,19 @@ def render_sidebar():
         </div>""")
 
         pages = [
-            ("Dashboard",          "🏠", "Overview & stats"),
-            ("Live Detection",     "🎥", "Real-time analysis"),
-            ("Pose Studio",        "🧪", "10-pose sandbox"),
-            ("Upload & Analyze",   "📁", "Media analysis"),
-            ("Analytics",          "📊", "Progress & charts"),
-            ("Pose Library",       "📖", "10 yoga asanas"),
+            "Dashboard",
+            "Live Detection",
+            "Pose Studio",
+            "Upload & Analyze",
+            "Analytics",
+            "Pose Library",
         ]
 
         _h('<p class="nav-section-label">Navigation</p>')
-        for name, icon, _ in pages:
+        for name in pages:
             is_active = st.session_state.active_page == name
             if st.button(
-                f"{icon}  {name}",
+                name,
                 key=f"nav_{name}",
                 type="primary" if is_active else "secondary",
                 use_container_width=True,
@@ -592,7 +599,7 @@ def render_sidebar():
         draw_angles    = st.checkbox("Joint Angle Badges",      value=True)
         show_hud       = st.checkbox("In-Video HUD Overlay",    value=True)
         use_smoothing  = st.checkbox("Landmark Smoothing (EMA)",value=True)
-        enable_voice   = st.checkbox("Voice Coach 🔊",          value=False)
+        enable_voice   = st.checkbox("Voice Coach",             value=False)
         threshold      = st.slider("Good Posture Threshold (%)", 60, 95, 75, 5)
 
         _h('<hr class="section-divider">')
@@ -602,7 +609,7 @@ def render_sidebar():
                 display:flex;align-items:center;justify-content:center;font-size:14px;color:white;font-weight:700;">R</div>
             <div>
                 <div style="font-size:13px;font-weight:600;color:#111827;">Rishabh Raj</div>
-                <div style="font-size:11px;color:#9CA3AF;">{st.session_state.current_streak} day streak 🔥</div>
+                <div style="font-size:11px;color:#9CA3AF;">{st.session_state.current_streak}-day active streak</div>
             </div>
         </div>""")
 
@@ -614,20 +621,27 @@ def render_sidebar():
 # ══════════════════════════════════════════════════════════════════════════════
 def page_dashboard():
     _h("""<div class="page-header">
-        <div class="page-header-eyebrow">Welcome back, Rishabh 👋</div>
+        <div class="page-header-eyebrow">Practice Overview</div>
         <h1 class="page-header-title">Your Yoga Dashboard</h1>
-        <p class="page-header-subtitle">Here's how your practice is progressing this week.</p>
+        <p class="page-header-subtitle">Weekly posture accuracy, session history, and alignment breakdown.</p>
     </div>""")
+
+    live_hist = st.session_state.session_history
+    total_sessions = st.session_state.total_sessions + len(live_hist)
+    avg_acc = (
+        f"{np.mean([h['score'] for h in live_hist]):.0f}%"
+        if live_hist else "84%"
+    )
 
     # ── KPI row ───────────────────────────────────────────────────────────────
     c1, c2, c3, c4 = st.columns(4)
     kpis = [
-        (c1, "Total Sessions",    str(st.session_state.total_sessions),   "2 this week",  "up",  "#3B82F6", "#EFF6FF", "🗓️"),
-        (c2, "Avg Accuracy",      "84%",                                   "3% vs last wk","up",  "#059669", "#ECFDF5", "🎯"),
-        (c3, "Practice Time",     f"{st.session_state.total_practice_min}m","18 min",      "up",  "#7C3AED", "#F5F3FF", "⏱️"),
-        (c4, "Current Streak",    f"{st.session_state.current_streak}d",   "Personal best!","neutral","#D97706","#FFFBEB","🔥"),
+        (c1, "Total Sessions", str(total_sessions),                        "2 this week",   "up",      "#3B82F6", "#EFF6FF", SVG_ICONS["sessions"]),
+        (c2, "Avg Accuracy",   avg_acc,                                    "3% vs last wk", "up",      "#059669", "#ECFDF5", SVG_ICONS["accuracy"]),
+        (c3, "Practice Time",  f"{st.session_state.total_practice_min}m",  "18 min",        "up",      "#7C3AED", "#F5F3FF", SVG_ICONS["duration"]),
+        (c4, "Current Streak", f"{st.session_state.current_streak}d",      "Personal best", "neutral", "#D97706", "#FFFBEB", SVG_ICONS["streak"]),
     ]
-    for col, label, val, delta, dir_, accent, bg, icon in kpis:
+    for col, label, val, delta, dir_, accent, bg, icon_svg in kpis:
         with col:
             delta_cls = f"delta-{dir_}"
             arrow = "↑" if dir_ == "up" else ("↓" if dir_ == "down" else "·")
@@ -636,7 +650,7 @@ def page_dashboard():
                 <div class="stat-card-label">{label}</div>
                 <div class="stat-card-value">{val}</div>
                 <div class="stat-card-delta {delta_cls}">{arrow} {delta}</div>
-                <div class="stat-card-icon" style="background:{bg};">{icon}</div>
+                <div class="stat-card-icon" style="background:{bg};">{icon_svg}</div>
             </div>""")
 
     _h('<div class="spacer-md"></div>')
@@ -645,16 +659,27 @@ def page_dashboard():
     left, right = st.columns([3, 2], gap="medium")
 
     with left:
+        recent_items = (
+            [
+                {
+                    "pose": h["pose"],
+                    "time": f"Today, {h['timestamp']}",
+                    "score": int(round(h["score"])),
+                    "dur": f"{h['duration_s']:.0f}s" if h.get("duration_s", 0) > 0 else "Snapshot",
+                }
+                for h in reversed(live_hist[-5:])
+            ]
+            if live_hist else BASELINE_ACTIVITY
+        )
         activity_rows = ""
-        for item in RECENT_ACTIVITY:
+        for item in recent_items:
             sc = item["score"]
             dot_col = "#10b981" if sc >= 80 else ("#F59E0B" if sc >= 60 else "#EF4444")
             score_col = score_color_class(sc)
-            emoji = POSE_EMOJIS.get(item["pose"], "🧘")
             activity_rows += f"""<div class="activity-item">
                 <div class="activity-dot" style="background:{dot_col};"></div>
                 <div>
-                    <div class="activity-title">{emoji} {item['pose']}</div>
+                    <div class="activity-title">{item['pose']}</div>
                     <div class="activity-meta">{item['time']} · {item['dur']}</div>
                 </div>
                 <div class="activity-score" style="color:{score_col};">{sc}%</div>
@@ -662,7 +687,7 @@ def page_dashboard():
         _h(f"""<div class="content-card">
             <div class="content-card-header">
                 <span class="content-card-title">Recent Activity</span>
-                <span class="content-card-badge">Last 5 sessions</span>
+                <span class="content-card-badge">Last {len(recent_items)} sessions</span>
             </div>
             {activity_rows}
         </div>""")
@@ -712,9 +737,8 @@ def page_dashboard():
     breakdown_items = ""
     for pose, sc in pose_scores_demo.items():
         color = score_color_class(sc)
-        emoji = POSE_EMOJIS.get(pose, "🧘")
         breakdown_items += f"""<div class="chart-bar-h">
-            <div class="chart-bar-h-label">{emoji} {pose}</div>
+            <div class="chart-bar-h-label">{pose}</div>
             <div class="chart-bar-h-track">
                 <div class="chart-bar-h-fill" style="width:{sc}%;background:{color};"></div>
             </div>
@@ -741,14 +765,14 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
         <p class="page-header-subtitle">Position yourself in front of the camera — YogaVision will analyze your form in real time.</p>
     </div>""")
 
-    tab_snap, tab_live = st.tabs(["📸  Snapshot Check", "🎥  Continuous Stream"])
+    tab_snap, tab_live = st.tabs(["Snapshot Check", "Continuous Stream"])
 
     # ─────────────────── TAB 1: Snapshot ────────────────────────────────────
     with tab_snap:
         col_cam, col_panel = st.columns([3, 2], gap="large")
 
         with col_cam:
-            _h('<div class="content-card-title" style="margin-bottom:10px;">📷 Camera Preview</div>')
+            _h('<div class="content-card-title" style="margin-bottom:10px;">Camera Feed</div>')
             camera_img = st.camera_input("Camera Input", label_visibility="collapsed")
             annotated_slot = st.empty()
 
@@ -785,11 +809,10 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
                     </div>""")
 
                     # Detected pose + confidence bar in one HTML block
-                    emoji = POSE_EMOJIS.get(det_pose, "🧘")
                     conf_pct = min(conf * 100, 100.0)
                     _h(f"""<div class="content-card">
                         <div class="stat-card-label">Detected Pose</div>
-                        <div style="font-size:22px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
+                        <div style="font-size:22px;font-weight:700;color:#111827;margin:4px 0;">{det_pose}</div>
                         <div style="font-size:12px;color:#9CA3AF;">Confidence: {conf_pct:.1f}%</div>
                         <div class="progress-wrap">
                             <div class="progress-fill" style="width:{conf_pct:.1f}%;background:#059669;height:8px;"></div>
@@ -813,14 +836,14 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
                     if enable_voice and eval_res.feedback_summary:
                         trigger_voice(eval_res.feedback_summary[0])
                 else:
-                    _h("""<div class="empty-state">
-                        <div class="empty-state-icon">🤷</div>
+                    _h(f"""<div class="empty-state">
+                        <div class="empty-state-icon">{SVG_ICONS["alert"]}</div>
                         <div class="empty-state-title">No Pose Detected</div>
                         <div class="empty-state-desc">Make sure your full body is visible and the room is well lit.</div>
                     </div>""")
             else:
-                _h("""<div class="empty-state" style="padding-top:60px;">
-                    <div class="empty-state-icon">📸</div>
+                _h(f"""<div class="empty-state" style="padding-top:60px;">
+                    <div class="empty-state-icon">{SVG_ICONS["camera"]}</div>
                     <div class="empty-state-title">Take a Photo to Begin</div>
                     <div class="empty-state-desc">Click <strong>Take Photo</strong> to capture your yoga pose.</div>
                 </div>""")
@@ -829,14 +852,14 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
     with tab_live:
         _h("""<div class="content-card" style="padding:14px 18px;margin-bottom:14px;">
             <div style="font-size:13px;font-weight:600;color:#374151;">
-                📹 Continuous webcam stream with real-time pose hold tracking.
-                Set your target, click <strong>Start</strong>, and begin your practice.
+                Continuous webcam stream with real-time pose hold tracking.
+                Set your target hold duration, enable the stream, and begin your practice.
             </div>
         </div>""")
 
         ctrl1, ctrl2, ctrl3 = st.columns([2, 2, 2])
         with ctrl1:
-            run_live = st.checkbox("▶ Start Live Stream", value=False)
+            run_live = st.checkbox("Start Live Stream", value=False)
         with ctrl2:
             hold_goal = st.number_input("Target Hold (s)", 5, 120, 15, 5)
         with ctrl3:
@@ -849,7 +872,7 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
         if run_live:
             cap = cv2.VideoCapture(0)
             if not cap.isOpened():
-                st.error("❌ Cannot access webcam. Check camera permissions in System Settings → Privacy → Camera.")
+                st.error("Cannot access webcam. Check camera permissions in System Settings > Privacy & Security > Camera.")
             else:
                 prev_t = time.time()
                 hold_start, hold_s = None, 0.0
@@ -895,15 +918,14 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
                     if eval_res:
                         sc     = eval_res.overall_score
                         color  = score_color_class(sc)
-                        emoji  = POSE_EMOJIS.get(det_pose, "🧘")
                         pct_hold = min(100, (hold_s / hold_goal) * 100) if hold_goal else 0
                         with metrics_slot.container():
                             ma, mb, mc, md = st.columns(4)
                             for col, lbl, val, clr in [
-                                (ma, "Active Pose",   f"{emoji} {det_pose}", "#111827"),
-                                (mb, "Posture Score", f"{sc:.0f}%",          color),
+                                (ma, "Active Pose",   det_pose,                       "#111827"),
+                                (mb, "Posture Score", f"{sc:.0f}%",                   color),
                                 (mc, "Hold",          f"{hold_s:.1f}s / {hold_goal}s", "#7C3AED"),
-                                (md, "FPS",           f"{fps:.0f}",          "#6B7280"),
+                                (md, "FPS",           f"{fps:.0f}",                   "#6B7280"),
                             ]:
                                 with col:
                                     _h(f"""<div class="stat-card" style="padding:12px 14px;">
@@ -914,7 +936,7 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
                         with guide_slot.container():
                             if eval_res.feedback_summary:
                                 top = eval_res.feedback_summary[0]
-                                _h(f'<div class="feedback-warn">💡 <strong>Coach:</strong> {top}</div>')
+                                _h(f'<div class="feedback-warn"><strong>Coach:</strong> {top}</div>')
                 cap.release()
 
 
@@ -945,9 +967,9 @@ def page_pose_studio(classifier, corrector, draw_angles, show_hud, target_pose_n
     with r1:
         demo_pose = st.selectbox("Select Asana", list(YOGA_POSES.keys()), index=0)
     with r2:
-        pose_condition = st.radio("Condition", ["✅ Correct Form", "⚠️ Common Deviations"], horizontal=True)
+        pose_condition = st.radio("Condition", ["Optimal Alignment", "Common Deviations"], horizontal=True)
 
-    is_correct = "Correct" in pose_condition
+    is_correct = "Optimal" in pose_condition
     lms         = GEN_MAP[demo_pose](correct=is_correct)
     det_pose, conf, scores = classifier.classify(lms)
     active_pose = target_pose_name or det_pose
@@ -966,7 +988,6 @@ def page_pose_studio(classifier, corrector, draw_angles, show_hud, target_pose_n
     with col_info:
         sc    = eval_res.overall_score
         color = score_color_class(sc)
-        emoji = POSE_EMOJIS.get(demo_pose, "🧘")
 
         _h(f"""<div class="content-card" style="text-align:center;padding:22px;">
             <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;">Score</div>
@@ -977,7 +998,7 @@ def page_pose_studio(classifier, corrector, draw_angles, show_hud, target_pose_n
         conf_pct = min(conf * 100, 100.0)
         _h(f"""<div class="content-card">
             <div class="stat-card-label">Detected As</div>
-            <div style="font-size:18px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
+            <div style="font-size:18px;font-weight:700;color:#111827;margin:4px 0;">{det_pose}</div>
             <div style="font-size:12px;color:#9CA3AF;">Confidence: {conf_pct:.1f}%</div>
             <div class="progress-wrap">
                 <div class="progress-fill" style="width:{conf_pct:.1f}%;background:#059669;height:8px;"></div>
@@ -1009,8 +1030,8 @@ def page_upload(detector, classifier, corrector, landmark_filter,
     )
 
     if not uploaded:
-        _h("""<div class="empty-state">
-            <div class="empty-state-icon">📂</div>
+        _h(f"""<div class="empty-state">
+            <div class="empty-state-icon">{SVG_ICONS["upload"]}</div>
             <div class="empty-state-title">No File Selected</div>
             <div class="empty-state-desc">Upload a photo or short video of your yoga practice to get a detailed analysis.</div>
         </div>""")
@@ -1038,7 +1059,6 @@ def page_upload(detector, classifier, corrector, landmark_filter,
             with c2:
                 sc    = eval_res.overall_score
                 color = score_color_class(sc)
-                emoji = POSE_EMOJIS.get(det_pose,"🧘")
                 _h(f"""<div class="content-card" style="text-align:center;">
                     <div class="stat-card-label">Score</div>
                     <div style="font-size:48px;font-weight:800;color:{color};letter-spacing:-2px;">{sc:.0f}%</div>
@@ -1046,7 +1066,7 @@ def page_upload(detector, classifier, corrector, landmark_filter,
                 </div>""")
                 _h(f"""<div class="content-card">
                     <div class="stat-card-label">Detected Pose</div>
-                    <div style="font-size:18px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
+                    <div style="font-size:18px;font-weight:700;color:#111827;margin:4px 0;">{det_pose}</div>
                 </div>""")
                 _h('<div class="section-title">Joint Angles</div>')
                 _render_angles(eval_res)
@@ -1061,7 +1081,7 @@ def page_upload(detector, classifier, corrector, landmark_filter,
         uploaded.seek(0)
         st.video(uploaded)
 
-        if st.button("🚀 Start Kinematic Analysis", type="primary"):
+        if st.button("Start Kinematic Analysis", type="primary"):
             cap = cv2.VideoCapture(tfile.name)
             total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
             frame_slot = st.empty()
@@ -1125,15 +1145,15 @@ def page_analytics():
     best_hold   = st.session_state.best_hold_time
 
     c1,c2,c3 = st.columns(3)
-    for col, lbl, val, icon, color in [
-        (c1, "Session Poses Logged", str(total_evals),         "📋", "#3B82F6"),
-        (c2, "Session Avg Score",    f"{avg_score:.1f}%",      "🎯", score_color_class(avg_score)),
-        (c3, "Best Hold Time",       f"{best_hold:.1f}s",      "⏱️", "#7C3AED"),
+    for col, lbl, val, icon_svg, bg, color in [
+        (c1, "Session Poses Logged", str(total_evals),    SVG_ICONS["sessions"], "#EFF6FF", "#3B82F6"),
+        (c2, "Session Avg Score",    f"{avg_score:.1f}%", SVG_ICONS["accuracy"], "#ECFDF5", score_color_class(avg_score)),
+        (c3, "Best Hold Time",       f"{best_hold:.1f}s", SVG_ICONS["duration"], "#F5F3FF", "#7C3AED"),
     ]:
         with col:
             _h(f"""<div class="stat-card" style="text-align:center;">
-                <div style="font-size:28px;margin-bottom:8px;">{icon}</div>
-                <div class="stat-card-label">{lbl}</div>
+                <div style="width:40px;height:40px;border-radius:10px;background:{bg};display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px;">{icon_svg}</div>
+                <div class="stat-card-label" style="padding-right:0;">{lbl}</div>
                 <div style="font-size:28px;font-weight:800;color:{color};margin-top:4px;">{val}</div>
             </div>""")
 
@@ -1168,7 +1188,7 @@ def page_analytics():
                                 for h in st.session_state.session_history)
                 )
                 st.download_button(
-                    "📥 Export Report", summary,
+                    "Export Report", summary,
                     f"yogavision_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
                     "text/plain",
                     use_container_width=True,
@@ -1177,8 +1197,8 @@ def page_analytics():
         if st.session_state.session_history:
             st.dataframe(st.session_state.session_history, use_container_width=True, hide_index=True)
         else:
-            _h("""<div class="empty-state">
-                <div class="empty-state-icon">📊</div>
+            _h(f"""<div class="empty-state">
+                <div class="empty-state-icon">{SVG_ICONS["chart"]}</div>
                 <div class="empty-state-title">No Session Data Yet</div>
                 <div class="empty-state-desc">Snap a photo or start the live stream to populate your analytics.</div>
             </div>""")
@@ -1193,9 +1213,8 @@ def page_analytics():
         for pose, scs in sorted(by_pose.items(), key=lambda x: -np.mean(x[1])):
             avg_p = np.mean(scs)
             color = score_color_class(avg_p)
-            emoji = POSE_EMOJIS.get(pose, "🧘")
             bars_html += f"""<div class="chart-bar-h">
-                <div class="chart-bar-h-label">{emoji} {pose}</div>
+                <div class="chart-bar-h-label">{pose}</div>
                 <div class="chart-bar-h-track">
                     <div class="chart-bar-h-fill" style="width:{avg_p}%;background:{color};"></div>
                 </div>
@@ -1233,7 +1252,7 @@ def page_pose_library():
     # Search + filter row
     sc1, sc2 = st.columns([3, 1])
     with sc1:
-        search = st.text_input("Search Poses", placeholder="🔍 e.g. warrior, balance, beginner…")
+        search = st.text_input("Search Poses", placeholder="e.g. warrior, balance, beginner…")
     with sc2:
         diff_filter = st.selectbox("Difficulty", ["All", "Beginner", "Intermediate"])
 
@@ -1251,8 +1270,8 @@ def page_pose_library():
         filtered[name] = data
 
     if not filtered:
-        _h("""<div class="empty-state">
-            <div class="empty-state-icon">🔍</div>
+        _h(f"""<div class="empty-state">
+            <div class="empty-state-icon">{SVG_ICONS["search"]}</div>
             <div class="empty-state-title">No Poses Found</div>
             <div class="empty-state-desc">Try a different search term or clear the filter.</div>
         </div>""")
@@ -1265,22 +1284,26 @@ def page_pose_library():
         cols = st.columns(3)
         for col, (name, data) in zip(cols, row):
             with col:
-                emoji   = POSE_EMOJIS.get(name, "🧘")
                 diff    = data.get("difficulty","Beginner")
                 p_cls   = DIFFICULTY_COLORS.get(diff, "pill-gray")
                 targets = POSE_TARGETS.get(name, "Full body")
+                eng_name = data['name'].split('(')[0].strip()
+                sanskrit = data['name'].split('(')[-1].replace(')','').strip() if '(' in data['name'] else ''
+                rule_cnt = len(data.get("rules", []))
                 _h(f"""<div class="pose-card">
-                    <div class="pose-card-img">{emoji}</div>
-                    <div class="pose-card-body">
-                        <div class="pose-card-name">{data['name'].split('(')[0].strip()}</div>
-                        <div class="pose-card-sanskrit">({data['name'].split('(')[-1].replace(')','').strip() if '(' in data['name'] else ''})</div>
-                        <div style="margin-bottom:8px;"><span class="pill {p_cls}">{diff}</span></div>
-                        <div class="pose-card-desc" style="margin-bottom:8px;">{data['description'][:90]}…</div>
-                        <div style="font-size:11px;color:#9CA3AF;font-weight:500;">🎯 {targets}</div>
+                    <div class="pose-card-body" style="padding:18px 18px 16px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                            <span class="pill {p_cls}">{diff}</span>
+                            <span style="font-size:11px;font-weight:600;color:#9CA3AF;">{rule_cnt} joint rules</span>
+                        </div>
+                        <div class="pose-card-name" style="font-size:15.5px;margin-top:6px;">{eng_name}</div>
+                        <div class="pose-card-sanskrit">{sanskrit}</div>
+                        <div class="pose-card-desc" style="margin-bottom:10px;">{data['description'][:95]}…</div>
+                        <div style="font-size:11.5px;color:#6B7280;font-weight:500;">Target: {targets}</div>
                     </div>
                 </div>""")
                 # Expandable details
-                with st.expander("View angle rules →"):
+                with st.expander("View angle rules"):
                     st.markdown(f"**Benefits:** {data['benefits']}")
                     rules_rows = [{"Joint": r.joint_name,
                                    "Range": f"{r.min_angle:.0f}°–{r.max_angle:.0f}°",
@@ -1296,15 +1319,16 @@ def page_pose_library():
 # ══════════════════════════════════════════════════════════════════════════════
 def _render_feedback(eval_res: Any):
     if not eval_res or not eval_res.feedback_summary:
-        _h('<div class="feedback-good">✅ All joint angles are within target ranges. Great form!</div>')
+        _h('<div class="feedback-good"><strong>Optimal:</strong> All joint angles are within target ranges.</div>')
         return
     for fb in eval_res.feedback_summary:
+        clean_fb = fb.replace("✓", "").replace("⚠️", "").replace("❌", "").strip()
         if "✓" in fb or "Good" in fb or "Outstanding" in fb or "maintained" in fb.lower():
-            _h(f'<div class="feedback-good">✅ {fb}</div>')
+            _h(f'<div class="feedback-good"><strong>Optimal:</strong> {clean_fb}</div>')
         elif "slightly" in fb or "⚠️" in fb or "under-flexed" in fb or "ease" in fb.lower():
-            _h(f'<div class="feedback-warn">⚠️ {fb}</div>')
+            _h(f'<div class="feedback-warn"><strong>Adjust:</strong> {clean_fb}</div>')
         else:
-            _h(f'<div class="feedback-err">❌ {fb}</div>')
+            _h(f'<div class="feedback-err"><strong>Correction:</strong> {clean_fb}</div>')
 
 
 def _render_angles(eval_res: Any):
