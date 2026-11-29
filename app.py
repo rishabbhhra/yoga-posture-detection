@@ -342,11 +342,64 @@ div[data-testid="stExpander"] summary { font-size: 13.5px !important; font-weigh
 .stAlert { border-radius: 10px !important; }
 div[data-testid="stCameraInput"] { border-radius: 12px !important; overflow: hidden; }
 
+/* ══ WEBSITE HEADER ══ */
+.site-header {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 14px;
+    padding: 12px 20px; margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+}
+.site-header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.site-header-breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #6B7280; font-weight: 500;
+}
+.site-header-breadcrumb strong { color: #111827; font-weight: 700; }
+.site-header-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; color: #059669;
+    background: #ECFDF5; border: 1px solid #A7F3D0;
+    padding: 3px 10px; border-radius: 20px;
+}
+.site-header-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #10B981;
+    box-shadow: 0 0 0 2px rgba(16,185,129,0.2);
+}
+
+/* ══ WEBSITE FOOTER ══ */
+.site-footer {
+    margin-top: 40px; padding: 28px 24px 20px;
+    background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 14px;
+}
+.site-footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px;
+    padding-bottom: 20px; border-bottom: 1px solid #F0F1F3;
+}
+.site-footer-title { font-size: 14px; font-weight: 700; color: #111827; margin-bottom: 8px; }
+.site-footer-heading {
+    font-size: 11px; font-weight: 700; color: #9CA3AF;
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+}
+.site-footer-text { font-size: 12.5px; color: #6B7280; line-height: 1.6; margin: 0; }
+.site-footer-list { list-style: none; padding: 0; margin: 0; }
+.site-footer-list li { font-size: 12.5px; color: #4B5563; margin-bottom: 6px; }
+.site-footer-list a { color: #059669; text-decoration: none; font-weight: 500; }
+.site-footer-list a:hover { text-decoration: underline; }
+.site-footer-bottom {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding-top: 16px; font-size: 11.5px; color: #9CA3AF;
+}
+
+/* ══ SETTINGS PAGE ══ */
+.settings-section-desc { font-size: 13px; color: #6B7280; margin: -6px 0 14px; }
+
 /* ══ RESPONSIVE ══ */
 @media (max-width: 768px) {
     .main .block-container { padding-left: 1rem !important; padding-right: 1rem !important; }
     .chart-bar-h-label { width: 100px; min-width: 100px; }
     .joint-name { min-width: 120px; }
+    .site-footer-grid { grid-template-columns: 1fr; gap: 16px; }
+    .site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 </style>
 """
@@ -642,11 +695,64 @@ div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapp
 p, span, li, td, th, h1, h2, h3, h4, h5, h6 { color: #E6EDF3 !important; }
 .stMarkdown a { color: #58A6FF !important; }
 
+/* ══ WEBSITE HEADER (DARK) ══ */
+.site-header {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #161B22; border: 1px solid #30363D; border-radius: 14px;
+    padding: 12px 20px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.site-header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.site-header-breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #8B949E; font-weight: 500;
+}
+.site-header-breadcrumb strong { color: #E6EDF3; font-weight: 700; }
+.site-header-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; color: #34D399;
+    background: #0D2818; border: 1px solid #065F46;
+    padding: 3px 10px; border-radius: 20px;
+}
+.site-header-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #34D399;
+    box-shadow: 0 0 0 2px rgba(52,211,153,0.2);
+}
+
+/* ══ WEBSITE FOOTER (DARK) ══ */
+.site-footer {
+    margin-top: 40px; padding: 28px 24px 20px;
+    background: #161B22; border: 1px solid #30363D; border-radius: 14px;
+}
+.site-footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px;
+    padding-bottom: 20px; border-bottom: 1px solid #21262D;
+}
+.site-footer-title { font-size: 14px; font-weight: 700; color: #E6EDF3; margin-bottom: 8px; }
+.site-footer-heading {
+    font-size: 11px; font-weight: 700; color: #8B949E;
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+}
+.site-footer-text { font-size: 12.5px; color: #8B949E; line-height: 1.6; margin: 0; }
+.site-footer-list { list-style: none; padding: 0; margin: 0; }
+.site-footer-list li { font-size: 12.5px; color: #C9D1D9; margin-bottom: 6px; }
+.site-footer-list a { color: #34D399; text-decoration: none; font-weight: 500; }
+.site-footer-list a:hover { text-decoration: underline; }
+.site-footer-bottom {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding-top: 16px; font-size: 11.5px; color: #8B949E;
+}
+
+/* ══ SETTINGS PAGE (DARK) ══ */
+.settings-section-desc { font-size: 13px; color: #8B949E; margin: -6px 0 14px; }
+
 /* ══ RESPONSIVE ══ */
 @media (max-width: 768px) {
     .main .block-container { padding-left: 1rem !important; padding-right: 1rem !important; }
     .chart-bar-h-label { width: 100px; min-width: 100px; }
     .joint-name { min-width: 120px; }
+    .site-footer-grid { grid-template-columns: 1fr; gap: 16px; }
+    .site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 </style>
 """
@@ -656,20 +762,40 @@ p, span, li, td, th, h1, h2, h3, h4, h5, h6 { color: #E6EDF3 !important; }
 # SESSION STATE
 # ══════════════════════════════════════════════════════════════════════════════
 defaults = {
-    "session_history":    [],
-    "best_hold_time":     0.0,
-    "total_sessions":     12,
-    "total_practice_min": 183,
-    "current_streak":     5,
-    "last_spoken_text":   "",
-    "last_spoken_time":   0.0,
-    "active_page":        "Dashboard",
-    "total_reps":         0,
-    "dark_mode":          False,
+    "session_history":      [],
+    "best_hold_time":       0.0,
+    "total_sessions":       12,
+    "total_practice_min":   183,
+    "current_streak":       5,
+    "last_spoken_text":     "",
+    "last_spoken_time":     0.0,
+    "active_page":          "Dashboard",
+    "total_reps":           0,
+    "dark_mode":            False,
+    # Canonical synced configuration
+    "cfg_model_complexity": "full",
+    "cfg_draw_angles":      True,
+    "cfg_show_hud":         True,
+    "cfg_use_smoothing":    True,
+    "cfg_ema_alpha":        0.65,
+    "cfg_enable_voice":     False,
+    "cfg_voice_cooldown":   4.0,
+    "cfg_threshold":        75,
+    "cfg_hold_goal":        15,
+    "cfg_target_pose":      "Auto-Detect Pose",
+    # User profile
+    "user_name":            "Rishabh Raj",
+    "user_level":           "Intermediate",
+    "daily_goal_min":       20,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+def _sync_cfg(canonical_key: str, widget_key: str):
+    """Synchronize widget changes into canonical session_state config."""
+    if widget_key in st.session_state:
+        st.session_state[canonical_key] = st.session_state[widget_key]
 
 # ── Inject theme CSS ──────────────────────────────────────────────────────────
 st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
@@ -763,7 +889,9 @@ def score_pill_class(score: float) -> str:
     if score >= 60: return "pill-amber"
     return "pill-red"
 
-def trigger_voice(text: str, cooldown: float = 4.0):
+def trigger_voice(text: str, cooldown: Optional[float] = None):
+    if cooldown is None:
+        cooldown = float(st.session_state.get("cfg_voice_cooldown", 4.0))
     now = time.time()
     if text and (now - st.session_state.last_spoken_time > cooldown) and text != st.session_state.last_spoken_text:
         st.session_state.last_spoken_text = text
@@ -788,6 +916,101 @@ def render_hold_bar(hold_s: float, goal_s: float):
     _h(f"""<div class="hold-bar-wrap">
       <div class="hold-bar-fill" style="width:{pct:.1f}%;"></div>
     </div>""")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# WEBSITE HEADER & FOOTER
+# ══════════════════════════════════════════════════════════════════════════════
+def render_top_header():
+    page = st.session_state.active_page
+    complexity = st.session_state.cfg_model_complexity.upper()
+    ema_label = "EMA On" if st.session_state.cfg_use_smoothing else "EMA Off"
+    user_name = st.session_state.user_name
+    initial = (user_name.strip()[0].upper() if user_name.strip() else "U")
+
+    c_nav, c_act1, c_act2, c_act3 = st.columns([5.5, 1.8, 1.3, 1.4], gap="small")
+    with c_nav:
+        _h(f"""<div class="site-header" style="margin-bottom:0;">
+            <div class="site-header-left">
+                <div class="site-header-breadcrumb">
+                    <span>YogaVision AI</span>
+                    <span>/</span>
+                    <strong>{page}</strong>
+                </div>
+                <span class="site-header-status">
+                    <span class="site-header-dot"></span>
+                    Engine Ready &middot; {complexity} &middot; {ema_label}
+                </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:12px;color:#6B7280;font-weight:500;">{user_name}</span>
+                <div style="width:28px;height:28px;border-radius:50%;
+                    background:linear-gradient(135deg,#059669,#10b981);
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:12px;color:white;font-weight:700;">{initial}</div>
+            </div>
+        </div>""")
+    with c_act1:
+        if page != "Live Detection":
+            if st.button("Start Live Session", key="hdr_live_btn", type="primary", use_container_width=True):
+                st.session_state.active_page = "Live Detection"
+                st.rerun()
+        else:
+            if st.button("View Analytics", key="hdr_analytics_btn", type="secondary", use_container_width=True):
+                st.session_state.active_page = "Analytics"
+                st.rerun()
+    with c_act2:
+        if page != "Settings":
+            if st.button("Settings", key="hdr_settings_btn", type="secondary", use_container_width=True):
+                st.session_state.active_page = "Settings"
+                st.rerun()
+        else:
+            if st.button("Dashboard", key="hdr_dash_btn", type="secondary", use_container_width=True):
+                st.session_state.active_page = "Dashboard"
+                st.rerun()
+    with c_act3:
+        mode_lbl = "Light Mode" if st.session_state.dark_mode else "Dark Mode"
+        if st.button(mode_lbl, key="hdr_theme_btn", type="secondary", use_container_width=True):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
+    _h('<div style="height:14px;"></div>')
+
+
+def render_footer():
+    _h("""<footer class="site-footer">
+        <div class="site-footer-grid">
+            <div>
+                <div class="site-footer-title">YogaVision AI</div>
+                <p class="site-footer-text">
+                    Real-time 33-landmark MediaPipe posture detection and biomechanical correction platform.
+                    Computes 8 key joint angles with sub-degree precision and delivers instant alignment feedback —
+                    100% locally on your device.
+                </p>
+            </div>
+            <div>
+                <div class="site-footer-heading">Platform</div>
+                <ul class="site-footer-list">
+                    <li>Dashboard &amp; Weekly Trends</li>
+                    <li>Live Webcam Vision Coach</li>
+                    <li>10-Pose Biomechanical Studio</li>
+                    <li>Media Upload &amp; Pose Library</li>
+                </ul>
+            </div>
+            <div>
+                <div class="site-footer-heading">Resources</div>
+                <ul class="site-footer-list">
+                    <li><a href="https://github.com/rishabbhhra/yoga-posture-detection" target="_blank">GitHub Repository</a></li>
+                    <li>Engine: MediaPipe + OpenCV</li>
+                    <li>Version: v2.4.0 Production</li>
+                    <li>Privacy: On-Device Processing</li>
+                </ul>
+            </div>
+        </div>
+        <div class="site-footer-bottom">
+            <span>&copy; 2026 YogaVision AI &middot; Built by Rishabh Raj</span>
+            <span>Medical Disclaimer: For fitness &amp; educational posture guidance only.</span>
+        </div>
+    </footer>""")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -825,6 +1048,7 @@ def render_sidebar():
             ("Upload & Analyze", "Image / video analysis"),
             ("Analytics",        "Progress charts & history"),
             ("Pose Library",     "10 asana reference guide"),
+            ("Settings",         "System, vision & profile settings"),
         ]
         _h('<p class="nav-section-label">Navigation</p>')
         for name, desc in PAGES:
@@ -838,10 +1062,14 @@ def render_sidebar():
 
         # ── Pose Guidance ────────────────────────────────────────────────────
         _h('<p class="nav-section-label">Target Pose Guidance</p>')
+        pose_opts = ["Auto-Detect Pose"] + list(YOGA_POSES.keys())
+        pose_idx = pose_opts.index(st.session_state.cfg_target_pose) if st.session_state.cfg_target_pose in pose_opts else 0
         pose_sel = st.selectbox(
             "Target Pose",
-            ["Auto-Detect Pose"] + list(YOGA_POSES.keys()),
-            index=0, label_visibility="collapsed",
+            pose_opts,
+            index=pose_idx, label_visibility="collapsed",
+            key="sb_target_pose",
+            on_change=_sync_cfg, args=("cfg_target_pose", "sb_target_pose"),
             help="Lock analysis to a specific asana for guided mode"
         )
         target_pose = None if pose_sel == "Auto-Detect Pose" else pose_sel
@@ -850,9 +1078,13 @@ def render_sidebar():
 
         # ── MediaPipe Model ──────────────────────────────────────────────────
         _h('<p class="nav-section-label">MediaPipe Model Complexity</p>')
+        comp_opts = ["full", "lite"]
+        comp_idx = comp_opts.index(st.session_state.cfg_model_complexity) if st.session_state.cfg_model_complexity in comp_opts else 0
         model_complexity = st.selectbox(
-            "Model Complexity", ["full", "lite"], index=0,
+            "Model Complexity", comp_opts, index=comp_idx,
             label_visibility="collapsed",
+            key="sb_model_complexity",
+            on_change=_sync_cfg, args=("cfg_model_complexity", "sb_model_complexity"),
             help="'full' = 33 landmarks, higher accuracy. 'lite' = faster FPS on low-end hardware."
         )
 
@@ -860,18 +1092,48 @@ def render_sidebar():
 
         # ── Vision & Feedback Options ─────────────────────────────────────────
         _h('<p class="nav-section-label">Vision & Feedback Options</p>')
-        draw_angles   = st.checkbox("Show Joint Angle Badges",         value=True,
-                                    help="Overlay measured joint angles on the skeleton")
-        show_hud      = st.checkbox("Show Glass HUD Overlay",          value=True,
-                                    help="Display posture score + pose name on-frame")
-        use_smoothing = st.checkbox("Landmark Temporal Smoothing (EMA)", value=True,
-                                    help="Exponential moving average to reduce landmark jitter")
-        enable_voice  = st.checkbox("Enable Hands-Free Voice Coach",   value=False,
-                                    help="Audio coaching cues via browser speech synthesis")
-        threshold     = st.slider("Correct Posture Threshold (%)", 60, 95, 75, 5,
-                                  help="Minimum score to register a successful pose hold")
-        hold_goal     = st.number_input("Hold Duration Goal (s)", 5, 120, 15, 5,
-                                        help="Target hold time for a single pose in live mode")
+        draw_angles = st.checkbox(
+            "Show Joint Angle Badges",
+            value=st.session_state.cfg_draw_angles,
+            key="sb_draw_angles",
+            on_change=_sync_cfg, args=("cfg_draw_angles", "sb_draw_angles"),
+            help="Overlay measured joint angles on the skeleton"
+        )
+        show_hud = st.checkbox(
+            "Show Glass HUD Overlay",
+            value=st.session_state.cfg_show_hud,
+            key="sb_show_hud",
+            on_change=_sync_cfg, args=("cfg_show_hud", "sb_show_hud"),
+            help="Display posture score + pose name on-frame"
+        )
+        use_smoothing = st.checkbox(
+            "Landmark Temporal Smoothing (EMA)",
+            value=st.session_state.cfg_use_smoothing,
+            key="sb_use_smoothing",
+            on_change=_sync_cfg, args=("cfg_use_smoothing", "sb_use_smoothing"),
+            help="Exponential moving average to reduce landmark jitter"
+        )
+        enable_voice = st.checkbox(
+            "Enable Hands-Free Voice Coach",
+            value=st.session_state.cfg_enable_voice,
+            key="sb_enable_voice",
+            on_change=_sync_cfg, args=("cfg_enable_voice", "sb_enable_voice"),
+            help="Audio coaching cues via browser speech synthesis"
+        )
+        threshold = st.slider(
+            "Correct Posture Threshold (%)", 60, 95,
+            int(st.session_state.cfg_threshold), 5,
+            key="sb_threshold",
+            on_change=_sync_cfg, args=("cfg_threshold", "sb_threshold"),
+            help="Minimum score to register a successful pose hold"
+        )
+        hold_goal = st.number_input(
+            "Hold Duration Goal (s)", 5, 120,
+            int(st.session_state.cfg_hold_goal), 5,
+            key="sb_hold_goal",
+            on_change=_sync_cfg, args=("cfg_hold_goal", "sb_hold_goal"),
+            help="Target hold time for a single pose in live mode"
+        )
 
         _h('<hr class="section-divider">')
 
@@ -882,15 +1144,17 @@ def render_sidebar():
         )
         _chip_name_c = "#E6EDF3" if st.session_state.dark_mode else "#111827"
         _chip_meta_c = "#8B949E" if st.session_state.dark_mode else "#9CA3AF"
+        _u_name = st.session_state.user_name
+        _u_initial = (_u_name.strip()[0].upper() if _u_name.strip() else "R")
         _h(f"""<div style="display:flex;align-items:center;gap:10px;padding:10px 20px 20px;">
             <div style="width:36px;height:36px;border-radius:50%;
                 background:linear-gradient(135deg,#059669,#10b981);
                 display:flex;align-items:center;justify-content:center;
-                font-size:15px;color:white;font-weight:700;flex-shrink:0;">R</div>
+                font-size:15px;color:white;font-weight:700;flex-shrink:0;">{_u_initial}</div>
             <div>
-                <div style="font-size:13px;font-weight:600;color:{_chip_name_c};">Rishabh Raj</div>
+                <div style="font-size:13px;font-weight:600;color:{_chip_name_c};">{_u_name}</div>
                 <div style="font-size:11px;color:{_chip_meta_c};">
-                    Streak: {st.session_state.current_streak}d &nbsp;·&nbsp; Session avg: {live_avg}
+                    {st.session_state.user_level} &nbsp;&middot;&nbsp; Streak: {st.session_state.current_streak}d &nbsp;&middot;&nbsp; Avg: {live_avg}
                 </div>
             </div>
         </div>""")
@@ -1801,6 +2065,204 @@ def page_pose_library():
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# PAGE: SETTINGS
+# ══════════════════════════════════════════════════════════════════════════════
+def page_settings():
+    _h("""<div class="page-header">
+        <div class="page-header-eyebrow">System Configuration</div>
+        <h1 class="page-header-title">Platform Settings</h1>
+        <p class="page-header-subtitle">Configure your profile, MediaPipe AI engine parameters, visual overlays, voice coaching, and session data.</p>
+        <div class="feature-pills">
+            <span class="feature-pill">Profile &amp; Goals</span>
+            <span class="feature-pill feature-pill-blue">MediaPipe Engine</span>
+            <span class="feature-pill feature-pill-purple">Appearance</span>
+            <span class="feature-pill feature-pill-amber">Data Export</span>
+        </div>
+    </div>""")
+
+    col_left, col_right = st.columns(2, gap="large")
+
+    # ── Profile & Goals ────────────────────────────────────────────────────────
+    with col_left:
+        with st.container(border=True):
+            _h("""<div class="content-card-header">
+                <span class="content-card-title">User Profile &amp; Practice Goals</span>
+                <span class="content-card-badge">Account</span>
+            </div>
+            <p class="settings-section-desc">Personalize your display profile and daily practice targets.</p>""")
+            st.text_input(
+                "Display Name",
+                value=st.session_state.user_name,
+                key="set_user_name",
+                on_change=_sync_cfg, args=("user_name", "set_user_name"),
+            )
+            lvl_opts = ["Beginner", "Intermediate", "Advanced"]
+            lvl_idx = lvl_opts.index(st.session_state.user_level) if st.session_state.user_level in lvl_opts else 1
+            st.selectbox(
+                "Experience Level",
+                lvl_opts,
+                index=lvl_idx,
+                key="set_user_level",
+                on_change=_sync_cfg, args=("user_level", "set_user_level"),
+            )
+            st.number_input(
+                "Daily Practice Goal (minutes)",
+                min_value=5, max_value=180,
+                value=int(st.session_state.daily_goal_min), step=5,
+                key="set_daily_goal",
+                on_change=_sync_cfg, args=("daily_goal_min", "set_daily_goal"),
+            )
+
+        _h('<div class="spacer-md"></div>')
+
+        # ── Appearance & Coaching ──────────────────────────────────────────────
+        with st.container(border=True):
+            _h("""<div class="content-card-header">
+                <span class="content-card-title">Appearance &amp; Coaching Feedback</span>
+                <span class="content-card-badge">UI / Audio</span>
+            </div>
+            <p class="settings-section-desc">Customize theme, skeleton overlays, and hands-free audio cues.</p>""")
+            theme_choice = st.radio(
+                "Interface Theme",
+                ["Light Mode", "Dark Mode"],
+                index=1 if st.session_state.dark_mode else 0,
+                horizontal=True,
+                key="set_theme_radio",
+            )
+            if (theme_choice == "Dark Mode") != st.session_state.dark_mode:
+                st.session_state.dark_mode = (theme_choice == "Dark Mode")
+                st.rerun()
+
+            st.checkbox(
+                "Show Joint Angle Badges",
+                value=st.session_state.cfg_draw_angles,
+                key="set_draw_angles",
+                on_change=_sync_cfg, args=("cfg_draw_angles", "set_draw_angles"),
+            )
+            st.checkbox(
+                "Show Glass HUD Overlay",
+                value=st.session_state.cfg_show_hud,
+                key="set_show_hud",
+                on_change=_sync_cfg, args=("cfg_show_hud", "set_show_hud"),
+            )
+            st.checkbox(
+                "Enable Hands-Free Voice Coach",
+                value=st.session_state.cfg_enable_voice,
+                key="set_enable_voice",
+                on_change=_sync_cfg, args=("cfg_enable_voice", "set_enable_voice"),
+            )
+            st.slider(
+                "Voice Coaching Cooldown (seconds)",
+                min_value=2.0, max_value=10.0,
+                value=float(st.session_state.cfg_voice_cooldown), step=0.5,
+                key="set_voice_cooldown",
+                on_change=_sync_cfg, args=("cfg_voice_cooldown", "set_voice_cooldown"),
+            )
+
+    # ── AI & Computer Vision Engine ────────────────────────────────────────────
+    with col_right:
+        with st.container(border=True):
+            _h("""<div class="content-card-header">
+                <span class="content-card-title">AI &amp; Computer Vision Engine</span>
+                <span class="content-card-badge">MediaPipe</span>
+            </div>
+            <p class="settings-section-desc">Tune landmark detection complexity, temporal filtering, and scoring thresholds.</p>""")
+            comp_opts = ["full", "lite"]
+            comp_idx = comp_opts.index(st.session_state.cfg_model_complexity) if st.session_state.cfg_model_complexity in comp_opts else 0
+            st.selectbox(
+                "MediaPipe Model Complexity",
+                comp_opts,
+                index=comp_idx,
+                key="set_model_complexity",
+                on_change=_sync_cfg, args=("cfg_model_complexity", "set_model_complexity"),
+                help="'full' = higher 33-landmark precision; 'lite' = higher FPS on lower-power CPUs.",
+            )
+            pose_opts = ["Auto-Detect Pose"] + list(YOGA_POSES.keys())
+            pose_idx = pose_opts.index(st.session_state.cfg_target_pose) if st.session_state.cfg_target_pose in pose_opts else 0
+            st.selectbox(
+                "Default Target Pose Guidance",
+                pose_opts,
+                index=pose_idx,
+                key="set_target_pose",
+                on_change=_sync_cfg, args=("cfg_target_pose", "set_target_pose"),
+            )
+            st.checkbox(
+                "Landmark Temporal Smoothing (EMA)",
+                value=st.session_state.cfg_use_smoothing,
+                key="set_use_smoothing",
+                on_change=_sync_cfg, args=("cfg_use_smoothing", "set_use_smoothing"),
+            )
+            st.slider(
+                "EMA Smoothing Factor (alpha)",
+                min_value=0.30, max_value=0.90,
+                value=float(st.session_state.cfg_ema_alpha), step=0.05,
+                key="set_ema_alpha",
+                on_change=_sync_cfg, args=("cfg_ema_alpha", "set_ema_alpha"),
+                help="Lower values = smoother landmarks; higher values = faster response.",
+            )
+            st.slider(
+                "Correct Posture Threshold (%)",
+                min_value=60, max_value=95,
+                value=int(st.session_state.cfg_threshold), step=5,
+                key="set_threshold",
+                on_change=_sync_cfg, args=("cfg_threshold", "set_threshold"),
+            )
+            st.number_input(
+                "Hold Duration Goal (seconds)",
+                min_value=5, max_value=120,
+                value=int(st.session_state.cfg_hold_goal), step=5,
+                key="set_hold_goal",
+                on_change=_sync_cfg, args=("cfg_hold_goal", "set_hold_goal"),
+            )
+
+        _h('<div class="spacer-md"></div>')
+
+        # ── Data & Session Management ──────────────────────────────────────────
+        with st.container(border=True):
+            _h("""<div class="content-card-header">
+                <span class="content-card-title">Data &amp; Session Management</span>
+                <span class="content-card-badge">Storage</span>
+            </div>
+            <p class="settings-section-desc">Export your workout logs or reset local application state.</p>""")
+            history_count = len(st.session_state.session_history)
+            st.caption(f"Logged poses in current session: **{history_count}** · Best hold: **{st.session_state.best_hold_time:.1f}s**")
+
+            d1, d2 = st.columns(2)
+            with d1:
+                export_json = json.dumps({
+                    "user": st.session_state.user_name,
+                    "level": st.session_state.user_level,
+                    "best_hold_time": st.session_state.best_hold_time,
+                    "session_history": st.session_state.session_history,
+                }, indent=2)
+                st.download_button(
+                    "Export Session JSON",
+                    data=export_json,
+                    file_name=f"yogavision_session_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
+                    mime="application/json",
+                    use_container_width=True,
+                )
+            with d2:
+                if st.button("Clear Session History", type="secondary", use_container_width=True):
+                    st.session_state.session_history = []
+                    st.session_state.best_hold_time = 0.0
+                    st.session_state.total_reps = 0
+                    st.success("Session history cleared.")
+                    st.rerun()
+
+            if st.button("Reset All Settings to Defaults", type="secondary", use_container_width=True):
+                for key in [
+                    "cfg_model_complexity", "cfg_draw_angles", "cfg_show_hud",
+                    "cfg_use_smoothing", "cfg_ema_alpha", "cfg_enable_voice",
+                    "cfg_voice_cooldown", "cfg_threshold", "cfg_hold_goal",
+                    "cfg_target_pose", "user_name", "user_level", "daily_goal_min",
+                ]:
+                    st.session_state[key] = defaults[key]
+                st.success("All settings restored to defaults.")
+                st.rerun()
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # SHARED COMPONENT RENDERERS
 # ══════════════════════════════════════════════════════════════════════════════
 def _render_feedback(eval_res: Any):
@@ -1841,10 +2303,12 @@ def main():
     model_complexity, draw_angles, show_hud, use_smoothing, \
         enable_voice, threshold, hold_goal, target_pose = render_sidebar()
 
+    render_top_header()
+
     detector        = get_detector(model_complexity)
     classifier      = get_classifier()
     corrector       = get_corrector()
-    landmark_filter = TemporalLandmarkFilter(alpha=0.65) if use_smoothing else None
+    landmark_filter = TemporalLandmarkFilter(alpha=float(st.session_state.cfg_ema_alpha)) if use_smoothing else None
 
     page = st.session_state.active_page
     if page == "Dashboard":
@@ -1862,6 +2326,10 @@ def main():
         page_analytics()
     elif page == "Pose Library":
         page_pose_library()
+    elif page == "Settings":
+        page_settings()
+
+    render_footer()
 
 
 if __name__ == "__main__":
