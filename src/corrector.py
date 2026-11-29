@@ -232,6 +232,39 @@ class PostureCorrector:
                               "Engage core to stand upright", "Maintain tall spine", 1.1),
                 ]
 
+        elif pose_name == "Warrior I":
+            left_is_front = abs(lk_angle - 90.0) < abs(rk_angle - 90.0)
+            if left_is_front:
+                resolved = [
+                    AngleRule("Front Knee (Left)", (LEFT_HIP, LEFT_KNEE, LEFT_ANKLE), 82.0, 105.0,
+                              "Ease up front knee slightly past 90°", "Bend front knee deeper towards 90° over ankle", 1.5),
+                    AngleRule("Back Leg (Right)", (RIGHT_HIP, RIGHT_KNEE, RIGHT_ANKLE), 165.0, 180.0,
+                              "Straighten right leg firmly", "Keep right leg extended", 1.3),
+                    AngleRule("Arms Overhead (Left)", (LEFT_HIP, LEFT_SHOULDER, LEFT_ELBOW), 150.0, 180.0,
+                              "Reach left arm straight up toward sky", "Keep left arm overhead", 1.2),
+                    AngleRule("Arms Overhead (Right)", (RIGHT_HIP, RIGHT_SHOULDER, RIGHT_ELBOW), 150.0, 180.0,
+                              "Reach right arm straight up toward sky", "Keep right arm overhead", 1.2),
+                    AngleRule("Left Elbow", (LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST), 160.0, 180.0,
+                              "Extend left arm straight overhead", "Keep arm straight", 0.9),
+                    AngleRule("Right Elbow", (RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST), 160.0, 180.0,
+                              "Extend right arm straight overhead", "Keep arm straight", 0.9),
+                ]
+            else:
+                resolved = [
+                    AngleRule("Front Knee (Right)", (RIGHT_HIP, RIGHT_KNEE, RIGHT_ANKLE), 82.0, 105.0,
+                              "Ease up front knee slightly past 90°", "Bend right knee deeper towards 90° over ankle", 1.5),
+                    AngleRule("Back Leg (Left)", (LEFT_HIP, LEFT_KNEE, LEFT_ANKLE), 165.0, 180.0,
+                              "Straighten left leg firmly", "Keep left leg extended", 1.3),
+                    AngleRule("Arms Overhead (Right)", (RIGHT_HIP, RIGHT_SHOULDER, RIGHT_ELBOW), 150.0, 180.0,
+                              "Reach right arm straight up toward sky", "Keep right arm overhead", 1.2),
+                    AngleRule("Arms Overhead (Left)", (LEFT_HIP, LEFT_SHOULDER, LEFT_ELBOW), 150.0, 180.0,
+                              "Reach left arm straight up toward sky", "Keep left arm overhead", 1.2),
+                    AngleRule("Right Elbow", (RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST), 160.0, 180.0,
+                              "Extend right arm straight overhead", "Keep arm straight", 0.9),
+                    AngleRule("Left Elbow", (LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST), 160.0, 180.0,
+                              "Extend left arm straight overhead", "Keep arm straight", 0.9),
+                ]
+
         elif pose_name == "Triangle Pose":
             resolved = [
                 AngleRule("Left Knee", (LEFT_HIP, LEFT_KNEE, LEFT_ANKLE), 160.0, 180.0,

@@ -48,10 +48,13 @@ class YogaPoseClassifier:
             "Tadasana": 0.0,
             "Tree Pose": 0.0,
             "Warrior II": 0.0,
+            "Warrior I": 0.0,
             "Triangle Pose": 0.0,
             "Downward Dog": 0.0,
             "Cobra Pose": 0.0,
             "Chair Pose": 0.0,
+            "Plank Pose": 0.0,
+            "Child's Pose": 0.0,
         }
 
         def p(idx: int):
@@ -69,6 +72,10 @@ class YogaPoseClassifier:
         mid_wrist_y = (l_wri[1] + r_wri[1]) / 2.0
         mid_ankle_y = (l_ank[1] + r_ank[1]) / 2.0
 
+        mid_shoulder_x = (l_sh[0] + r_sh[0]) / 2.0
+        mid_hip_x = (l_hip[0] + r_hip[0]) / 2.0
+        mid_ankle_x = (l_ank[0] + r_ank[0]) / 2.0
+
         ankle_dist = self.calc.calculate_distance(l_ank, r_ank)
         shoulder_dist = max(self.calc.calculate_distance(l_sh, r_sh), 0.05)
         stance_ratio = ankle_dist / shoulder_dist
@@ -83,8 +90,6 @@ class YogaPoseClassifier:
         # ---------------------------------------------------------------------
         # 1. Downward Dog Check (Inverted V, hips highest, head towards floor)
         # ---------------------------------------------------------------------
-        # In Downward Dog: Hips are significantly higher in the frame (smaller y) than shoulders
-        # Wrists & ankles are both near the bottom / ground (large y)
         if (mid_hip_y < mid_shoulder_y - 0.04) and (mid_wrist_y > mid_shoulder_y) and (lk_angle > 140.0 and rk_angle > 140.0):
             dog_score = 0.5
             hip_hinge = angles.get("hip_hinge", 90.0)
@@ -93,6 +98,33 @@ class YogaPoseClassifier:
             if lk_angle > 155.0 and rk_angle > 155.0:
                 dog_score += 0.15
             scores["Downward Dog"] = min(1.0, dog_score)
+
+        # ---------------------------------------------------------------------
+        # 1b. Plank Pose Check (Straight horizontal body, shoulders over wrists)
+        # ---------------------------------------------------------------------
+        # In plank, body line is flat (shoulder-hip-knee is straight > 155°)
+        # Torso is horizontal (shoulder y and hip y roughly similar or hip slightly lower)
+        body_line = angles.get("left_hip", 180.0)
+        is_prone_horizontal = (mid_shoulder_y > 0.40) and (mid_hip_y > 0.38) and (mid_wrist_y > mid_shoulder_y - 0.05)
+        if is_prone_horizontal and (155.0 <= body_line <= 180.0) and (lk_angle > 150.0 and rk_angle > 150.0):
+            # Check if wrists are bearing weight near ground
+            if abs(mid_shoulder_y - mid_hip_y) < 0.20:
+                plank_score = 0.65
+                if 162.0 <= body_line <= 180.0:
+                    plank_score += 0.25
+                if angles.get("left_elbow", 180.0) > 150.0 and angles.get("right_elbow", 180.0) > 150.0:
+                    plank_score += 0.10
+                scores["Plank Pose"] = min(1.0, plank_score)
+
+        # ---------------------------------------------------------------------
+        # 1c. Child's Pose Check (Resting kneeling, folded hips, deep knee bend)
+        # ---------------------------------------------------------------------
+        # Hips very close to feet, knees acutely bent (< 65°), low in frame
+        if (mid_hip_y > 0.55) and (lk_angle < 65.0 or rk_angle < 65.0) and (mid_shoulder_y > 0.45):
+            child_score = 0.60
+            if lh_angle < 75.0 or rh_angle < 75.0:
+                child_score += 0.25
+            scores["Child's Pose"] = min(1.0, child_score)
 
         # ---------------------------------------------------------------------
         # 2. Cobra Pose Check (Prone backbend, hips grounded, chest lifted)
@@ -129,18 +161,26 @@ class YogaPoseClassifier:
                 scores["Tree Pose"] = min(1.0, tree_score)
 
         # ---------------------------------------------------------------------
-        # 4. Warrior II Check (Wide stance, one knee ~90°, one leg straight, arms wide horizontal)
+        # 4. Warrior II & Warrior I Checks
         # ---------------------------------------------------------------------
         one_knee_bent_90 = (70.0 <= lk_angle <= 120.0 and rk_angle > 150.0) or \
                            (70.0 <= rk_angle <= 120.0 and lk_angle > 150.0)
         arms_outstretched = (ls_angle >= 65.0 and rs_angle >= 65.0) and (stance_ratio > 1.2)
+        arms_overhead = (ls_angle > 140.0 and rs_angle > 140.0) or (mid_wrist_y < mid_shoulder_y - 0.15)
+        
         if one_knee_bent_90 and is_standing:
-            warrior_score = 0.5
-            if arms_outstretched:
-                warrior_score += 0.35
-            if stance_ratio > 1.5:
-                warrior_score += 0.15
-            scores["Warrior II"] = min(1.0, warrior_score)
+            if arms_overhead:
+                warrior1_score = 0.70
+                if stance_ratio > 1.2:
+                    warrior1_score += 0.25
+                scores["Warrior I"] = min(1.0, warrior1_score)
+            else:
+                warrior2_score = 0.50
+                if arms_outstretched:
+                    warrior2_score += 0.35
+                if stance_ratio > 1.4:
+                    warrior2_score += 0.15
+                scores["Warrior II"] = min(1.0, warrior2_score)
 
         # ---------------------------------------------------------------------
         # 5. Triangle Pose Check (Wide stance, both legs straight, lateral torso bend, arms vertical span)
@@ -173,11 +213,12 @@ class YogaPoseClassifier:
             scores["Chair Pose"] = min(1.0, chair_score)
 
         # ---------------------------------------------------------------------
-        # 7. Tadasana Check (Both legs straight, torso erect, standing tall)
+        # 7. Tadasana Check (Both legs straight, torso erect, standing tall vertically)
         # ---------------------------------------------------------------------
         torso_erect = (lh_angle > 155.0 and rh_angle > 155.0)
         feet_together = (stance_ratio < 1.3)
-        if both_legs_straight and torso_erect and is_standing and feet_together:
+        vertical_standing = (mid_ankle_y - mid_hip_y > 0.20) and (abs(mid_shoulder_x - mid_hip_x) < 0.16) and (abs(mid_hip_x - mid_ankle_x) < 0.18)
+        if both_legs_straight and torso_erect and is_standing and feet_together and vertical_standing and not is_prone_horizontal:
             tadasana_score = 0.65
             if lk_angle > 165.0 and rk_angle > 165.0:
                 tadasana_score += 0.20

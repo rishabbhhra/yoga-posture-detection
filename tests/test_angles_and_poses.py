@@ -98,5 +98,35 @@ class TestYogaPostureSystem(unittest.TestCase):
         self.assertEqual(pose, "Triangle Pose")
         self.assertGreaterEqual(score, 0.6)
 
+    def test_classify_and_correct_warrior_i(self):
+        lms = SamplePoseGenerator.generate_warrior_i(correct=True)
+        pose, score, _ = self.classifier.classify(lms)
+        self.assertEqual(pose, "Warrior I")
+        self.assertGreaterEqual(score, 0.65)
+
+        eval_res = self.corrector.evaluate_posture("Warrior I", lms)
+        self.assertTrue(eval_res.is_posture_correct)
+        self.assertGreaterEqual(eval_res.overall_score, 80.0)
+
+    def test_classify_and_correct_plank_pose(self):
+        lms = SamplePoseGenerator.generate_plank_pose(correct=True)
+        pose, score, _ = self.classifier.classify(lms)
+        self.assertEqual(pose, "Plank Pose")
+        self.assertGreaterEqual(score, 0.65)
+
+        eval_res = self.corrector.evaluate_posture("Plank Pose", lms)
+        self.assertTrue(eval_res.is_posture_correct)
+        self.assertGreaterEqual(eval_res.overall_score, 80.0)
+
+    def test_classify_and_correct_childs_pose(self):
+        lms = SamplePoseGenerator.generate_childs_pose(correct=True)
+        pose, score, _ = self.classifier.classify(lms)
+        self.assertEqual(pose, "Child's Pose")
+        self.assertGreaterEqual(score, 0.65)
+
+        eval_res = self.corrector.evaluate_posture("Child's Pose", lms)
+        self.assertTrue(eval_res.is_posture_correct)
+        self.assertGreaterEqual(eval_res.overall_score, 80.0)
+
 if __name__ == "__main__":
     unittest.main()

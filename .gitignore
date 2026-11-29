@@ -1,3 +1,7 @@
+# OS artifacts
+.DS_Store
+Thumbs.db
+
 # Python virtual environments & bytecode
 venv/
 __pycache__/

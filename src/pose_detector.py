@@ -111,3 +111,39 @@ class PoseDetector:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.close()
+
+
+class TemporalLandmarkFilter:
+    """
+    Applies Exponential Moving Average (EMA) smoothing to landmark coordinates across frames
+    to eliminate camera sensor jitter and enhance biomechanical angle measurement accuracy.
+    """
+
+    def __init__(self, alpha: float = 0.65):
+        self.alpha = alpha
+        self.prev_landmarks: Optional[List[Dict[str, float]]] = None
+
+    def filter(self, landmarks: Optional[List[Dict[str, float]]]) -> Optional[List[Dict[str, float]]]:
+        if not landmarks:
+            self.prev_landmarks = None
+            return None
+        if not self.prev_landmarks or len(self.prev_landmarks) != len(landmarks):
+            self.prev_landmarks = [dict(lm) for lm in landmarks]
+            return landmarks
+
+        smoothed = []
+        for curr, prev in zip(landmarks, self.prev_landmarks):
+            s_lm = {
+                "x": self.alpha * curr["x"] + (1 - self.alpha) * prev["x"],
+                "y": self.alpha * curr["y"] + (1 - self.alpha) * prev["y"],
+                "z": self.alpha * curr["z"] + (1 - self.alpha) * prev["z"],
+                "visibility": curr.get("visibility", 1.0),
+                "presence": curr.get("presence", 1.0),
+            }
+            smoothed.append(s_lm)
+        self.prev_landmarks = smoothed
+        return smoothed
+
+    def reset(self):
+        self.prev_landmarks = None
+

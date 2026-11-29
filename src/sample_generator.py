@@ -237,6 +237,106 @@ class SamplePoseGenerator:
         return lms
 
     @classmethod
+    def generate_warrior_i(cls, correct: bool = True) -> List[Dict[str, float]]:
+        """Generates landmarks for Warrior I (Virabhadrasana I)."""
+        lms = cls.get_blank_landmarks()
+        lms[NOSE] = {"x": 0.50, "y": 0.22, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[LEFT_SHOULDER] = {"x": 0.46, "y": 0.32, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_SHOULDER] = {"x": 0.54, "y": 0.32, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+
+        # Arms reaching straight up overhead
+        if correct:
+            lms[LEFT_ELBOW] = {"x": 0.45, "y": 0.18, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_ELBOW] = {"x": 0.55, "y": 0.18, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_WRIST] = {"x": 0.45, "y": 0.06, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_WRIST] = {"x": 0.55, "y": 0.06, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        else:
+            # Bent low arms
+            lms[LEFT_ELBOW] = {"x": 0.42, "y": 0.28, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_ELBOW] = {"x": 0.58, "y": 0.28, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_WRIST] = {"x": 0.44, "y": 0.22, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_WRIST] = {"x": 0.56, "y": 0.22, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+
+        lms[LEFT_HIP] = {"x": 0.46, "y": 0.52, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_HIP] = {"x": 0.54, "y": 0.52, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+
+        if correct:
+            lms[LEFT_KNEE] = {"x": 0.32, "y": 0.52, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_ANKLE] = {"x": 0.32, "y": 0.88, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_KNEE] = {"x": 0.66, "y": 0.70, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_ANKLE] = {"x": 0.78, "y": 0.88, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        else:
+            lms[LEFT_KNEE] = {"x": 0.34, "y": 0.68, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_ANKLE] = {"x": 0.32, "y": 0.88, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_KNEE] = {"x": 0.62, "y": 0.75, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_ANKLE] = {"x": 0.74, "y": 0.88, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        return lms
+
+    @classmethod
+    def generate_plank_pose(cls, correct: bool = True) -> List[Dict[str, float]]:
+        """Generates landmarks for Plank Pose (Phalakasana)."""
+        lms = cls.get_blank_landmarks()
+        lms[NOSE] = {"x": 0.24, "y": 0.42, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[LEFT_SHOULDER] = {"x": 0.30, "y": 0.48, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_SHOULDER] = {"x": 0.32, "y": 0.48, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+
+        # Arms vertical to ground
+        lms[LEFT_ELBOW] = {"x": 0.30, "y": 0.62, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_ELBOW] = {"x": 0.32, "y": 0.62, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[LEFT_WRIST] = {"x": 0.30, "y": 0.76, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_WRIST] = {"x": 0.32, "y": 0.76, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+
+        if correct:
+            # Flat diagonal line: shoulder (0.30, 0.48) -> hip (0.52, 0.54) -> knee (0.70, 0.64) -> ankle (0.86, 0.74)
+            lms[LEFT_HIP] = {"x": 0.52, "y": 0.54, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_HIP] = {"x": 0.54, "y": 0.54, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_KNEE] = {"x": 0.70, "y": 0.64, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_KNEE] = {"x": 0.72, "y": 0.64, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        else:
+            # Sagging hips (lumbar dip)
+            lms[LEFT_HIP] = {"x": 0.52, "y": 0.68, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_HIP] = {"x": 0.54, "y": 0.68, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_KNEE] = {"x": 0.70, "y": 0.70, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_KNEE] = {"x": 0.72, "y": 0.70, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+
+        lms[LEFT_ANKLE] = {"x": 0.86, "y": 0.74, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_ANKLE] = {"x": 0.88, "y": 0.74, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        return lms
+
+    @classmethod
+    def generate_childs_pose(cls, correct: bool = True) -> List[Dict[str, float]]:
+        """Generates landmarks for Child's Pose (Balasana)."""
+        lms = cls.get_blank_landmarks()
+        # Head resting near floor
+        lms[NOSE] = {"x": 0.30, "y": 0.72, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[LEFT_SHOULDER] = {"x": 0.40, "y": 0.68, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_SHOULDER] = {"x": 0.42, "y": 0.68, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+
+        # Arms extended forward on mat
+        lms[LEFT_ELBOW] = {"x": 0.28, "y": 0.74, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_ELBOW] = {"x": 0.30, "y": 0.74, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[LEFT_WRIST] = {"x": 0.16, "y": 0.76, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        lms[RIGHT_WRIST] = {"x": 0.18, "y": 0.76, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+
+        # Folded hips sitting back towards heels
+        if correct:
+            lms[LEFT_HIP] = {"x": 0.62, "y": 0.66, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_HIP] = {"x": 0.64, "y": 0.66, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_KNEE] = {"x": 0.50, "y": 0.78, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_KNEE] = {"x": 0.52, "y": 0.78, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_ANKLE] = {"x": 0.66, "y": 0.78, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_ANKLE] = {"x": 0.68, "y": 0.78, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        else:
+            # Hips high, not sinking back on heels
+            lms[LEFT_HIP] = {"x": 0.55, "y": 0.52, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_HIP] = {"x": 0.57, "y": 0.52, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_KNEE] = {"x": 0.50, "y": 0.78, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_KNEE] = {"x": 0.52, "y": 0.78, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[LEFT_ANKLE] = {"x": 0.66, "y": 0.78, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+            lms[RIGHT_ANKLE] = {"x": 0.68, "y": 0.78, "z": 0.0, "visibility": 1.0, "presence": 1.0}
+        return lms
+
+    @classmethod
     def render_pose_frame(
         cls,
         landmarks: List[Dict[str, float]],
