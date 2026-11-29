@@ -7,9 +7,8 @@ import sys
 import time
 import json
 import tempfile
-import random
-from datetime import datetime, timedelta
-from typing import Any, Optional, Dict, List, Tuple
+from datetime import datetime
+from typing import Any, Optional, Dict, List
 import cv2
 import numpy as np
 import streamlit as st
@@ -153,7 +152,7 @@ section[data-testid="stSidebar"] .block-container {
 }
 .stat-card-accent {
     position: absolute; top: 0; left: 0;
-    width: 3px; height: 100%; border-radius: 14px 0 0 14px;
+    width: 3.5px; height: 100%; border-radius: 0;
 }
 .stat-card-label {
     font-size: 11.5px; font-weight: 600; color: #9CA3AF;
@@ -215,8 +214,8 @@ section[data-testid="stSidebar"] .block-container {
 }
 
 /* ══ WEEKLY BAR CHART ══ */
-.week-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
-.week-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.week-chart { display: flex; align-items: flex-end; gap: 8px; height: 104px; padding-top: 8px; }
+.week-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
 .week-bar {
     width: 100%; border-radius: 5px 5px 0 0;
     background: linear-gradient(180deg, #10b981, #059669);
@@ -322,18 +321,31 @@ section[data-testid="stSidebar"] .block-container {
 .score-ring-label { font-size: 11px; font-weight: 600; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* ══ ANALYTICS CHART BARS ══ */
-.chart-bar-h {
-    display: flex; align-items: center; gap: 8px; margin: 5px 0;
+.pose-breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
 }
-.chart-bar-h-label { font-size: 12px; color: #6B7280; font-weight: 500; min-width: 80px; text-align: right; }
+.chart-bar-h {
+    display: flex; align-items: center; gap: 10px; margin: 4px 0;
+}
+.chart-bar-h-label {
+    font-size: 12.5px; color: #374151; font-weight: 500;
+    width: 132px; min-width: 132px; text-align: right;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .chart-bar-h-track { flex: 1; height: 10px; background: #F3F4F6; border-radius: 5px; overflow: hidden; }
 .chart-bar-h-fill  { height: 100%; border-radius: 5px; background: linear-gradient(90deg, #10b981, #059669); }
-.chart-bar-h-val   { font-size: 12px; font-weight: 700; color: #111827; min-width: 36px; }
+.chart-bar-h-val   { font-size: 12.5px; font-weight: 700; color: #111827; min-width: 38px; text-align: right; }
 
-/* ══ SECTION DIVIDER ══ */
+/* ══ SECTION DIVIDER & SPACERS ══ */
 .section-divider {
     border: none; border-top: 1px solid #E8EAED; margin: 20px 0;
 }
+.section-title {
+    font-size: 14px; font-weight: 700; color: #111827; margin: 18px 0 10px;
+}
+.spacer-md { height: 16px; }
 
 /* ══ EMPTY STATE ══ */
 .empty-state {
@@ -344,9 +356,34 @@ section[data-testid="stSidebar"] .block-container {
 .empty-state-desc  { font-size: 13.5px; }
 
 /* ══ OVERRIDE STREAMLIT ══ */
-div[data-testid="metric-container"] { display: none !important; }
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background: #ECFDF5 !important;
+    color: #059669 !important;
+    border: 1px solid #A7F3D0 !important;
+    font-weight: 600 !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+    background: transparent !important;
+    color: #374151 !important;
+    border: 1px solid transparent !important;
+    font-weight: 500 !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+    background: #F3F4F6 !important;
+    color: #111827 !important;
+}
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #FFFFFF !important;
+    border: 1px solid #E8EAED !important;
+    border-radius: 14px !important;
+    padding: 18px 20px !important;
+}
 .stSelectbox > label, .stRadio > label, .stCheckbox > label,
-.stSlider > label, .stTextInput > label { 
+.stSlider > label, .stTextInput > label, .stNumberInput > label {
     font-size: 12px !important; font-weight: 600 !important;
     color: #374151 !important; text-transform: uppercase;
     letter-spacing: 0.05em !important;
@@ -365,6 +402,20 @@ div[data-testid="stExpander"] summary {
 .stDataFrame { border-radius: 10px !important; border: 1px solid #E8EAED !important; }
 .stAlert { border-radius: 10px !important; }
 div[data-testid="stCameraInput"] { border-radius: 12px !important; overflow: hidden; }
+
+@media (max-width: 768px) {
+    .main .block-container {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    .pose-breakdown-grid {
+        grid-template-columns: 1fr;
+    }
+    .chart-bar-h-label {
+        width: 105px; min-width: 105px;
+    }
+    .joint-name { min-width: 120px; }
+}
 </style>
 """
 st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
@@ -486,14 +537,24 @@ def render_sidebar():
         _h('<p class="nav-section-label">Navigation</p>')
         for name, icon, _ in pages:
             is_active = st.session_state.active_page == name
-            active_cls = "active" if is_active else ""
-            if st.button(f"{icon}  {name}", key=f"nav_{name}",
-                         use_container_width=True):
+            if st.button(
+                f"{icon}  {name}",
+                key=f"nav_{name}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
                 st.session_state.active_page = name
                 st.rerun()
 
         _h('<hr class="section-divider">')
         _h('<p class="nav-section-label">Settings</p>')
+
+        pose_sel = st.selectbox(
+            "Guided Pose (optional)",
+            ["Auto-Detect"] + list(YOGA_POSES.keys()),
+            index=0,
+        )
+        target_pose = None if pose_sel == "Auto-Detect" else pose_sel
 
         model_complexity = st.selectbox(
             "Model Complexity", ["full", "lite"], index=0,
@@ -507,16 +568,16 @@ def render_sidebar():
 
         _h('<hr class="section-divider">')
         # User chip
-        _h("""<div style="display:flex;align-items:center;gap:10px;padding:10px 20px 20px;">
+        _h(f"""<div style="display:flex;align-items:center;gap:10px;padding:10px 20px 20px;">
             <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#059669,#10b981);
                 display:flex;align-items:center;justify-content:center;font-size:14px;color:white;font-weight:700;">R</div>
             <div>
                 <div style="font-size:13px;font-weight:600;color:#111827;">Rishabh Raj</div>
-                <div style="font-size:11px;color:#9CA3AF;">5 day streak 🔥</div>
+                <div style="font-size:11px;color:#9CA3AF;">{st.session_state.current_streak} day streak 🔥</div>
             </div>
         </div>""")
 
-    return model_complexity, draw_angles, show_hud, use_smoothing, enable_voice, threshold
+    return model_complexity, draw_angles, show_hud, use_smoothing, enable_voice, threshold, target_pose
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -549,52 +610,47 @@ def page_dashboard():
                 <div class="stat-card-icon" style="background:{bg};">{icon}</div>
             </div>""")
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    _h('<div class="spacer-md"></div>')
 
     # ── Row 2: activity + weekly chart ───────────────────────────────────────
-    left, right = st.columns([3, 2])
+    left, right = st.columns([3, 2], gap="medium")
 
     with left:
-        _h("""<div class="content-card">
-            <div class="content-card-header">
-                <span class="content-card-title">Recent Activity</span>
-                <span class="content-card-badge">Last 5 sessions</span>
-            </div>""")
+        activity_rows = ""
         for item in RECENT_ACTIVITY:
             sc = item["score"]
             dot_col = "#10b981" if sc >= 80 else ("#F59E0B" if sc >= 60 else "#EF4444")
             score_col = score_color_class(sc)
             emoji = POSE_EMOJIS.get(item["pose"], "🧘")
-            _h(f"""<div class="activity-item">
+            activity_rows += f"""<div class="activity-item">
                 <div class="activity-dot" style="background:{dot_col};"></div>
                 <div>
                     <div class="activity-title">{emoji} {item['pose']}</div>
                     <div class="activity-meta">{item['time']} · {item['dur']}</div>
                 </div>
                 <div class="activity-score" style="color:{score_col};">{sc}%</div>
-            </div>""")
-        _h("</div>")
+            </div>"""
+        _h(f"""<div class="content-card">
+            <div class="content-card-header">
+                <span class="content-card-title">Recent Activity</span>
+                <span class="content-card-badge">Last 5 sessions</span>
+            </div>
+            {activity_rows}
+        </div>""")
 
     with right:
-        _h("""<div class="content-card">
-            <div class="content-card-header">
-                <span class="content-card-title">Weekly Activity</span>
-                <span class="content-card-badge">Accuracy %</span>
-            </div>""")
         max_s = max(s for s in WEEK_SCORES if s > 0) if any(WEEK_SCORES) else 100
         bars_html = '<div class="week-chart">'
         for day, score in zip(WEEK_DAYS, WEEK_SCORES):
             if score > 0:
-                h = int((score / max_s) * 72)
+                h = int((score / max_s) * 76)
                 bars_html += f'<div class="week-bar-wrap"><div class="week-bar" style="height:{h}px;" title="{score}%"></div><div class="week-day">{day}</div></div>'
             else:
                 bars_html += f'<div class="week-bar-wrap"><div class="week-bar empty" style="height:12px;"></div><div class="week-day">{day}</div></div>'
         bars_html += "</div>"
-        _h(bars_html)
 
-        # Streak dots
-        _h('<div style="margin-top:18px;"><div class="content-card-title" style="margin-bottom:10px;">This Week\'s Streak</div><div class="streak-dots">')
         today_idx = datetime.now().weekday()
+        dots_html = ""
         for i, day in enumerate(WEEK_DAYS):
             if i < today_idx:
                 cls = "done" if WEEK_SCORES[i] > 0 else "empty"
@@ -603,37 +659,45 @@ def page_dashboard():
                 cls, inner = "today", "●"
             else:
                 cls, inner = "empty", day[0]
-            _h(f'<div class="streak-dot {cls}">{inner}</div>')
-        _h("</div></div>")
-        _h("</div>")
+            dots_html += f'<div class="streak-dot {cls}">{inner}</div>'
+
+        _h(f"""<div class="content-card">
+            <div class="content-card-header">
+                <span class="content-card-title">Weekly Activity</span>
+                <span class="content-card-badge">Accuracy %</span>
+            </div>
+            {bars_html}
+            <div style="margin-top:20px;">
+                <div class="content-card-title" style="margin-bottom:10px;">This Week's Streak</div>
+                <div class="streak-dots">{dots_html}</div>
+            </div>
+        </div>""")
 
     # ── Row 3: Pose accuracy breakdown ───────────────────────────────────────
-    st.markdown("<br>", unsafe_allow_html=True)
-    _h("""<div class="content-card">
-        <div class="content-card-header">
-            <span class="content-card-title">Pose Accuracy Breakdown</span>
-            <span class="content-card-badge">All-time average</span>
-        </div>""")
+    _h('<div class="spacer-md"></div>')
     pose_scores_demo = {
         "Downward Dog": 91, "Cobra Pose": 88, "Warrior II": 85,
         "Tadasana": 83, "Chair Pose": 79, "Tree Pose": 74,
         "Warrior I": 71, "Triangle Pose": 68, "Plank Pose": 65, "Child's Pose": 62,
     }
-    cols_b = st.columns(2)
-    items = list(pose_scores_demo.items())
-    for i, (pose, sc) in enumerate(items):
-        col = cols_b[i % 2]
-        with col:
-            color = score_color_class(sc)
-            emoji = POSE_EMOJIS.get(pose, "🧘")
-            _h(f"""<div class="chart-bar-h">
-                <div class="chart-bar-h-label">{emoji} {pose}</div>
-                <div class="chart-bar-h-track">
-                    <div class="chart-bar-h-fill" style="width:{sc}%;background:{color};"></div>
-                </div>
-                <div class="chart-bar-h-val" style="color:{color};">{sc}%</div>
-            </div>""")
-    _h("</div>")
+    breakdown_items = ""
+    for pose, sc in pose_scores_demo.items():
+        color = score_color_class(sc)
+        emoji = POSE_EMOJIS.get(pose, "🧘")
+        breakdown_items += f"""<div class="chart-bar-h">
+            <div class="chart-bar-h-label">{emoji} {pose}</div>
+            <div class="chart-bar-h-track">
+                <div class="chart-bar-h-fill" style="width:{sc}%;background:{color};"></div>
+            </div>
+            <div class="chart-bar-h-val" style="color:{color};">{sc}%</div>
+        </div>"""
+    _h(f"""<div class="content-card">
+        <div class="content-card-header">
+            <span class="content-card-title">Pose Accuracy Breakdown</span>
+            <span class="content-card-badge">All-time average</span>
+        </div>
+        <div class="pose-breakdown-grid">{breakdown_items}</div>
+    </div>""")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -656,7 +720,8 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
 
         with col_cam:
             _h('<div class="content-card-title" style="margin-bottom:10px;">📷 Camera Preview</div>')
-            camera_img = st.camera_input("", label_visibility="collapsed")
+            camera_img = st.camera_input("Camera Input", label_visibility="collapsed")
+            annotated_slot = st.empty()
 
         with col_panel:
             if camera_img:
@@ -675,10 +740,11 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
                     if show_hud:
                         ann = Visualizer.draw_hud(ann, f"{det_pose}", eval_res)
 
-                    # Replace cam preview with annotated result
-                    with col_cam:
-                        st.image(cv2.cvtColor(ann, cv2.COLOR_BGR2RGB),
-                                 use_container_width=True, caption="Annotated Frame")
+                    annotated_slot.image(
+                        cv2.cvtColor(ann, cv2.COLOR_BGR2RGB),
+                        use_container_width=True,
+                        caption="Annotated Frame",
+                    )
 
                     # Score ring
                     sc = eval_res.overall_score
@@ -689,21 +755,24 @@ def page_live_detection(detector, classifier, corrector, landmark_filter,
                         <div style="font-size:14px;font-weight:600;color:{color};margin-top:4px;">{eval_res.overall_status}</div>
                     </div>""")
 
-                    # Detected pose
+                    # Detected pose + confidence bar in one HTML block
                     emoji = POSE_EMOJIS.get(det_pose, "🧘")
-                    _h(f"""<div class="content-card" style="margin-top:12px;">
-                        <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;">Detected Pose</div>
+                    conf_pct = min(conf * 100, 100.0)
+                    _h(f"""<div class="content-card">
+                        <div class="stat-card-label">Detected Pose</div>
                         <div style="font-size:22px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
-                        <div style="font-size:12px;color:#9CA3AF;">Confidence: {conf*100:.1f}%</div>""")
-                    render_progress(conf * 100, "#059669")
-                    _h("</div>")
+                        <div style="font-size:12px;color:#9CA3AF;">Confidence: {conf_pct:.1f}%</div>
+                        <div class="progress-wrap">
+                            <div class="progress-fill" style="width:{conf_pct:.1f}%;background:#059669;height:8px;"></div>
+                        </div>
+                    </div>""")
 
                     # Corrections
-                    _h('<div style="font-size:13px;font-weight:700;color:#111827;margin:14px 0 8px;">Correction Guidance</div>')
+                    _h('<div class="section-title">Correction Guidance</div>')
                     _render_feedback(eval_res)
 
                     # Angles
-                    _h('<div style="font-size:13px;font-weight:700;color:#111827;margin:14px 0 8px;">Joint Angles</div>')
+                    _h('<div class="section-title">Joint Angles</div>')
                     _render_angles(eval_res)
 
                     # Log session
@@ -876,18 +945,21 @@ def page_pose_studio(classifier, corrector, draw_angles, show_hud, target_pose_n
             <div style="font-size:14px;font-weight:600;color:{color};">{eval_res.overall_status}</div>
         </div>""")
 
-        _h(f"""<div class="content-card" style="margin-top:12px;">
+        conf_pct = min(conf * 100, 100.0)
+        _h(f"""<div class="content-card">
             <div class="stat-card-label">Detected As</div>
             <div style="font-size:18px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
-            <div style="font-size:12px;color:#9CA3AF;">Confidence: {conf*100:.1f}%</div>""")
-        render_progress(conf * 100)
-        _h("</div>")
+            <div style="font-size:12px;color:#9CA3AF;">Confidence: {conf_pct:.1f}%</div>
+            <div class="progress-wrap">
+                <div class="progress-fill" style="width:{conf_pct:.1f}%;background:#059669;height:8px;"></div>
+            </div>
+        </div>""")
 
-        _h('<div style="font-size:13px;font-weight:700;color:#111827;margin:14px 0 8px;">Joint Angles</div>')
+        _h('<div class="section-title">Joint Angles</div>')
         _render_angles(eval_res)
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    _h('<div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:10px;">Correction Guidance</div>')
+    _h('<div class="spacer-md"></div>')
+    _h('<div class="section-title">Correction Guidance</div>')
     _render_feedback(eval_res)
 
 
@@ -943,19 +1015,21 @@ def page_upload(detector, classifier, corrector, landmark_filter,
                     <div style="font-size:48px;font-weight:800;color:{color};letter-spacing:-2px;">{sc:.0f}%</div>
                     <div style="font-size:13px;font-weight:600;color:{color};">{eval_res.overall_status}</div>
                 </div>""")
-                _h(f"""<div class="content-card" style="margin-top:12px;">
+                _h(f"""<div class="content-card">
                     <div class="stat-card-label">Detected Pose</div>
                     <div style="font-size:18px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
                 </div>""")
-                _h('<div style="font-size:13px;font-weight:700;color:#111827;margin:14px 0 8px;">Joint Angles</div>')
+                _h('<div class="section-title">Joint Angles</div>')
                 _render_angles(eval_res)
-            _h('<div style="font-size:15px;font-weight:700;color:#111827;margin:16px 0 8px;">Correction Guidance</div>')
+            _h('<div class="section-title">Correction Guidance</div>')
             _render_feedback(eval_res)
         else:
             st.warning("No human pose detected. Try a clearer full-body image in good lighting.")
     else:
         tfile = tempfile.NamedTemporaryFile(delete=False, suffix=f".{ext}")
         tfile.write(uploaded.read())
+        tfile.close()
+        uploaded.seek(0)
         st.video(uploaded)
 
         if st.button("🚀 Start Kinematic Analysis", type="primary"):
@@ -1034,66 +1108,74 @@ def page_analytics():
                 <div style="font-size:28px;font-weight:800;color:{color};margin-top:4px;">{val}</div>
             </div>""")
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    _h('<div class="spacer-md"></div>')
 
     # ── 7-day trend (seeded) ───────────────────────────────────────────────
-    _h("""<div class="content-card">
-        <div class="content-card-header">
+    with st.container(border=True):
+        _h("""<div class="content-card-header">
             <span class="content-card-title">7-Day Accuracy Trend</span>
             <span class="content-card-badge">Score %</span>
         </div>""")
-    trend_data = {d: s for d, s in zip(WEEK_DAYS, WEEK_SCORES) if s > 0}
-    if trend_data:
-        st.line_chart(trend_data, height=180)
-    else:
-        _h('<div class="empty-state" style="padding:20px;"><div class="empty-state-desc">No data yet.</div></div>')
-    _h("</div>")
+        trend_data = {d: s for d, s in zip(WEEK_DAYS, WEEK_SCORES) if s > 0}
+        if trend_data:
+            st.line_chart(trend_data, height=180)
+        else:
+            _h('<div class="empty-state" style="padding:20px;"><div class="empty-state-desc">No data yet.</div></div>')
+
+    _h('<div class="spacer-md"></div>')
 
     # ── Session history table ─────────────────────────────────────────────
-    _h("""<div class="content-card">
-        <div class="content-card-header">
-            <span class="content-card-title">Session History</span>""")
-    if st.session_state.session_history:
-        summary = (
-            f"=== YogaVision AI — Session Report ===\n"
-            f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
-            f"Total Logged: {total_evals}  |  Avg Score: {avg_score:.1f}%  |  Best Hold: {best_hold:.1f}s\n\n"
-            + "\n".join(f"[{h['timestamp']}] {h['pose']} — {h['score']}% — {h['status']}"
-                        for h in st.session_state.session_history)
-        )
-        st.download_button("📥 Export Report", summary,
-                           f"yogavision_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
-                           "text/plain")
-    _h("</div>")
+    with st.container(border=True):
+        hdr_l, hdr_r = st.columns([4, 1])
+        with hdr_l:
+            _h('<div class="content-card-title">Session History</div>')
+        with hdr_r:
+            if st.session_state.session_history:
+                summary = (
+                    f"=== YogaVision AI — Session Report ===\n"
+                    f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+                    f"Total Logged: {total_evals}  |  Avg Score: {avg_score:.1f}%  |  Best Hold: {best_hold:.1f}s\n\n"
+                    + "\n".join(f"[{h['timestamp']}] {h['pose']} — {h['score']}% — {h['status']}"
+                                for h in st.session_state.session_history)
+                )
+                st.download_button(
+                    "📥 Export Report", summary,
+                    f"yogavision_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
+                    "text/plain",
+                    use_container_width=True,
+                )
 
-    if st.session_state.session_history:
-        st.dataframe(st.session_state.session_history, use_container_width=True)
-    else:
-        _h("""<div class="empty-state">
-            <div class="empty-state-icon">📊</div>
-            <div class="empty-state-title">No Session Data Yet</div>
-            <div class="empty-state-desc">Snap a photo or start the live stream to populate your analytics.</div>
-        </div>""")
-    _h("</div>")
+        if st.session_state.session_history:
+            st.dataframe(st.session_state.session_history, use_container_width=True, hide_index=True)
+        else:
+            _h("""<div class="empty-state">
+                <div class="empty-state-icon">📊</div>
+                <div class="empty-state-title">No Session Data Yet</div>
+                <div class="empty-state-desc">Snap a photo or start the live stream to populate your analytics.</div>
+            </div>""")
 
     # ── Pose-wise accuracy ─────────────────────────────────────────────────
     if st.session_state.session_history:
-        _h("""<div class="content-card"><div class="content-card-title" style="margin-bottom:14px;">Pose-Wise Performance (This Session)</div>""")
+        _h('<div class="spacer-md"></div>')
         by_pose: Dict[str, List[float]] = {}
         for h in st.session_state.session_history:
             by_pose.setdefault(h["pose"], []).append(h["score"])
+        bars_html = ""
         for pose, scs in sorted(by_pose.items(), key=lambda x: -np.mean(x[1])):
             avg_p = np.mean(scs)
             color = score_color_class(avg_p)
             emoji = POSE_EMOJIS.get(pose, "🧘")
-            _h(f"""<div class="chart-bar-h">
+            bars_html += f"""<div class="chart-bar-h">
                 <div class="chart-bar-h-label">{emoji} {pose}</div>
                 <div class="chart-bar-h-track">
                     <div class="chart-bar-h-fill" style="width:{avg_p}%;background:{color};"></div>
                 </div>
                 <div class="chart-bar-h-val" style="color:{color};">{avg_p:.0f}%</div>
-            </div>""")
-        _h("</div>")
+            </div>"""
+        _h(f"""<div class="content-card">
+            <div class="content-card-title" style="margin-bottom:14px;">Pose-Wise Performance (This Session)</div>
+            {bars_html}
+        </div>""")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1120,13 +1202,13 @@ def page_pose_library():
     </div>""")
 
     # Search + filter row
-    sc1, sc2 = st.columns([3,1])
+    sc1, sc2 = st.columns([3, 1])
     with sc1:
-        search = st.text_input("🔍 Search poses…", placeholder="e.g. warrior, balance, beginner…", label_visibility="collapsed")
+        search = st.text_input("Search Poses", placeholder="🔍 e.g. warrior, balance, beginner…")
     with sc2:
-        diff_filter = st.selectbox("Difficulty", ["All","Beginner","Intermediate"], label_visibility="collapsed")
+        diff_filter = st.selectbox("Difficulty", ["All", "Beginner", "Intermediate"])
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    _h('<div class="spacer-md"></div>')
 
     # Filter
     filtered = {}
@@ -1177,7 +1259,7 @@ def page_pose_library():
                                    "If too high": r.feedback_too_high}
                                   for r in data["rules"]]
                     st.dataframe(rules_rows, use_container_width=True, hide_index=True)
-        st.markdown("<br>", unsafe_allow_html=True)
+        _h('<div class="spacer-md"></div>')
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1199,18 +1281,18 @@ def _render_feedback(eval_res: Any):
 def _render_angles(eval_res: Any):
     if not eval_res or not eval_res.joint_evaluations:
         return
-    _h("<div>")
+    rows_html = ""
     for j in eval_res.joint_evaluations:
         ok    = j.is_correct
         color = score_color_class(100 if ok else (50 if j.status == "NEEDS_IMPROVEMENT" else 0))
         indicator = "●" if ok else ("◑" if j.status == "NEEDS_IMPROVEMENT" else "○")
-        _h(f"""<div class="joint-row">
+        rows_html += f"""<div class="joint-row">
             <div style="color:{color};font-size:13px;">{indicator}</div>
             <div class="joint-name">{j.joint_name}</div>
             <div class="joint-angle" style="color:{color};">{j.measured_angle:.0f}°</div>
             <div class="joint-range">{j.target_min:.0f}°–{j.target_max:.0f}°</div>
-        </div>""")
-    _h("</div>")
+        </div>"""
+    _h(f'<div class="content-card" style="padding:14px 18px;">{rows_html}</div>')
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1218,22 +1300,13 @@ def _render_angles(eval_res: Any):
 # ══════════════════════════════════════════════════════════════════════════════
 def main():
     # Sidebar settings
-    model_complexity, draw_angles, show_hud, use_smoothing, enable_voice, threshold = render_sidebar()
+    model_complexity, draw_angles, show_hud, use_smoothing, enable_voice, threshold, target_pose = render_sidebar()
 
     # Shared singletons
     detector        = get_detector(model_complexity)
     classifier      = get_classifier()
     corrector       = get_corrector()
     landmark_filter = TemporalLandmarkFilter(alpha=0.65) if use_smoothing else None
-
-    # Global pose selector (for guided mode)
-    pose_sel = st.sidebar.selectbox(
-        "Guided Pose (optional)",
-        ["Auto-Detect"] + list(YOGA_POSES.keys()),
-        index=0,
-        label_visibility="visible",
-    )
-    target_pose = None if pose_sel == "Auto-Detect" else pose_sel
 
     # Route
     page = st.session_state.active_page
