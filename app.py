@@ -58,10 +58,33 @@ span[data-testid="stIconMaterial"], [data-testid="stIconMaterial"],
 [data-testid="stMainMenu"], [data-testid="stAppDeployButton"] {
     display: none !important;
 }
-header[data-testid="stHeader"] { background: transparent !important; }
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 2.25rem !important;
+    min-height: 2.25rem !important;
+}
 [data-testid="stExpandSidebarButton"],
 [data-testid="collapsedControl"] {
     visibility: visible !important; display: flex !important;
+}
+
+/* ── Tighten top spacing across Streamlit 1.66+ containers ── */
+.main .block-container,
+div[data-testid="stMainBlockContainer"],
+section[data-testid="stMain"] .block-container {
+    padding-top: 0.75rem !important;
+    padding-bottom: 2rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    max-width: 1400px !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stSidebarHeader"] {
+    height: 2.25rem !important;
+    min-height: 2.25rem !important;
+    padding: 0.25rem 0.75rem !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stSidebarUserContent"] {
+    padding-top: 0 !important;
 }
 </style>
 """
@@ -92,7 +115,7 @@ section[data-testid="stSidebar"] .block-container { padding: 0 !important; }
 /* ══ SIDEBAR BRAND ══ */
 .sidebar-brand {
     display: flex; align-items: center; gap: 10px;
-    padding: 20px 20px 16px;
+    padding: 8px 20px 14px;
     border-bottom: 1px solid #F0F1F3; margin-bottom: 4px;
 }
 .sidebar-brand-icon {
@@ -429,7 +452,7 @@ section[data-testid="stSidebar"] .block-container { padding: 0 !important; }
 /* ══ SIDEBAR BRAND ══ */
 .sidebar-brand {
     display: flex; align-items: center; gap: 10px;
-    padding: 20px 20px 16px;
+    padding: 8px 20px 14px;
     border-bottom: 1px solid #30363D; margin-bottom: 4px;
 }
 .sidebar-brand-icon {
@@ -928,7 +951,7 @@ def render_top_header():
     user_name = st.session_state.user_name
     initial = (user_name.strip()[0].upper() if user_name.strip() else "U")
 
-    c_nav, c_act1, c_act2, c_act3 = st.columns([5.5, 1.8, 1.3, 1.4], gap="small")
+    c_nav, c_act1, c_act2, c_act3 = st.columns([5.5, 1.8, 1.3, 1.4], gap="small", vertical_alignment="center")
     with c_nav:
         _h(f"""<div class="site-header" style="margin-bottom:0;">
             <div class="site-header-left">
