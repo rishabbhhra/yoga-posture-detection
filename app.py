@@ -48,10 +48,26 @@ PREMIUM_CSS = """
 html, body, [class*="css"], [class*="st-"] {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
 }
+span[data-testid="stIconMaterial"],
+[data-testid="stIconMaterial"],
+.material-symbols-rounded,
+.material-icons {
+    font-family: 'Material Symbols Rounded', 'Material Icons', sans-serif !important;
+}
 
 /* ── Hide default Streamlit chrome (keep sidebar toggle accessible) ── */
-#MainMenu, footer, .stDeployButton, div[data-testid="stToolbar"] { display: none !important; }
-header[data-testid="stHeader"] { background: transparent !important; }
+#MainMenu, footer, .stDeployButton, [data-testid="stMainMenu"], [data-testid="stAppDeployButton"] {
+    display: none !important;
+}
+header[data-testid="stHeader"] {
+    background: transparent !important;
+}
+[data-testid="stExpandSidebarButton"],
+[data-testid="collapsedControl"] {
+    visibility: visible !important;
+    display: flex !important;
+    color: #111827 !important;
+}
 
 /* ── App background ── */
 .stApp {
