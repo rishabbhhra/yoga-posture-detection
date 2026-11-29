@@ -61,11 +61,18 @@ span[data-testid="stIconMaterial"], [data-testid="stIconMaterial"],
 header[data-testid="stHeader"] { background: transparent !important; }
 [data-testid="stExpandSidebarButton"],
 [data-testid="collapsedControl"] {
-    visibility: visible !important; display: flex !important; color: #111827 !important;
+    visibility: visible !important; display: flex !important;
 }
+</style>
+"""
 
-/* ── App background ── */
+# ── Theme-aware CSS ───────────────────────────────────────────────────────────
+LIGHT_THEME_CSS = """
+<style>
+/* ═════ LIGHT MODE ═════ */
 .stApp { background-color: #F7F8FA !important; }
+[data-testid="stExpandSidebarButton"],
+[data-testid="collapsedControl"] { color: #111827 !important; }
 
 /* ── Sidebar ── */
 section[data-testid="stSidebar"] {
@@ -124,6 +131,16 @@ section[data-testid="stSidebar"] .stSlider label p,
 section[data-testid="stSidebar"] .stSelectbox label p,
 section[data-testid="stSidebar"] .stNumberInput label p {
     color: #374151 !important;
+}
+
+/* ══ THEME TOGGLE ══ */
+.theme-toggle-wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 20px 8px; margin: 0;
+}
+.theme-toggle-label {
+    font-size: 11px; font-weight: 600; color: #9CA3AF;
+    text-transform: uppercase; letter-spacing: 0.06em;
 }
 
 /* ══ FEATURE PILL BADGES ══ */
@@ -333,7 +350,306 @@ div[data-testid="stCameraInput"] { border-radius: 12px !important; overflow: hid
 }
 </style>
 """
-st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
+
+DARK_THEME_CSS = """
+<style>
+/* ═════ DARK MODE ═════ */
+.stApp { background-color: #0D1117 !important; }
+[data-testid="stExpandSidebarButton"],
+[data-testid="collapsedControl"] { color: #E6EDF3 !important; }
+
+/* ── Sidebar ── */
+section[data-testid="stSidebar"] {
+    background: #161B22 !important;
+    border-right: 1px solid #30363D !important;
+}
+section[data-testid="stSidebar"] .block-container { padding: 0 !important; }
+
+/* ── Main content padding ── */
+.main .block-container {
+    padding-top: 1.5rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    max-width: 1400px !important;
+}
+
+/* ══ SIDEBAR BRAND ══ */
+.sidebar-brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid #30363D; margin-bottom: 4px;
+}
+.sidebar-brand-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sidebar-brand-text { font-size: 15px; font-weight: 700; color: #E6EDF3; letter-spacing: -0.3px; }
+.sidebar-brand-sub  { font-size: 11px; color: #8B949E; font-weight: 400; margin-top: 1px; }
+
+/* ══ SIDEBAR NAV ══ */
+.nav-section-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    color: #8B949E; text-transform: uppercase;
+    padding: 10px 20px 4px; margin: 0;
+}
+section[data-testid="stSidebar"] .stButton { margin-bottom: -6px !important; }
+section[data-testid="stSidebar"] .stButton > button {
+    padding: 0.4rem 0.75rem !important; min-height: 38px !important;
+    justify-content: flex-start !important; text-align: left !important;
+}
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background: #0D2818 !important; color: #34D399 !important;
+    border: 1px solid #065F46 !important; font-weight: 600 !important;
+}
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+    background: transparent !important; color: #C9D1D9 !important;
+    border: 1px solid transparent !important; font-weight: 500 !important;
+}
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+    background: #21262D !important; color: #E6EDF3 !important;
+}
+section[data-testid="stSidebar"] .stCheckbox label p,
+section[data-testid="stSidebar"] .stSlider label p,
+section[data-testid="stSidebar"] .stSelectbox label p,
+section[data-testid="stSidebar"] .stNumberInput label p {
+    color: #C9D1D9 !important;
+}
+
+/* ══ THEME TOGGLE ══ */
+.theme-toggle-wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 20px 8px; margin: 0;
+}
+.theme-toggle-label {
+    font-size: 11px; font-weight: 600; color: #8B949E;
+    text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* ══ FEATURE PILL BADGES ══ */
+.feature-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; margin-bottom: 2px; }
+.feature-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; white-space: nowrap; letter-spacing: 0.01em;
+    background: #0D2818; color: #34D399; border: 1px solid #065F46;
+}
+.feature-pill-blue   { background: #0D1B2A; color: #60A5FA; border-color: #1E3A5F; }
+.feature-pill-purple { background: #1A0D2E; color: #A78BFA; border-color: #3B2667; }
+.feature-pill-amber  { background: #2A1E0A; color: #FBBF24; border-color: #5F4A1E; }
+.feature-pill-gray   { background: #21262D; color: #8B949E; border-color: #30363D; }
+
+/* ══ PAGE HEADER ══ */
+.page-header { margin-bottom: 20px; }
+.page-header-eyebrow {
+    font-size: 11px; font-weight: 600; color: #34D399;
+    text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;
+}
+.page-header-title {
+    font-size: 26px; font-weight: 800; color: #E6EDF3 !important;
+    letter-spacing: -0.5px; line-height: 1.2; margin: 0;
+}
+.page-header-subtitle { font-size: 14px; color: #8B949E; margin-top: 4px; font-weight: 400; }
+
+/* ══ STAT CARDS ══ */
+.stat-card {
+    background: #161B22; border: 1px solid #30363D; border-radius: 14px;
+    padding: 18px 20px; transition: box-shadow 0.2s, transform 0.2s;
+    position: relative; overflow: hidden;
+}
+.stat-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.3); transform: translateY(-1px); }
+.stat-card-accent { position: absolute; top: 0; left: 0; width: 3.5px; height: 100%; border-radius: 0; }
+.stat-card-label {
+    font-size: 11px; font-weight: 600; color: #8B949E;
+    text-transform: uppercase; letter-spacing: 0.06em; padding-right: 44px;
+}
+.stat-card-value { font-size: 28px; font-weight: 800; color: #E6EDF3; letter-spacing: -0.8px; line-height: 1.1; margin: 5px 0 2px; }
+.stat-card-delta { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 3px; }
+.delta-up { color: #34D399; } .delta-down { color: #F87171; } .delta-neutral { color: #8B949E; }
+.stat-card-icon {
+    position: absolute; top: 16px; right: 16px; width: 38px; height: 38px;
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+}
+
+/* ══ CONTENT CARDS ══ */
+.content-card {
+    background: #161B22; border: 1px solid #30363D; border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 14px;
+}
+.content-card-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+}
+.content-card-title { font-size: 15px; font-weight: 700; color: #E6EDF3; margin: 0; }
+.content-card-badge {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; background: #21262D; color: #8B949E;
+}
+
+/* ══ ACTIVITY ITEMS ══ */
+.activity-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 0; border-bottom: 1px solid #21262D;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.activity-title { font-size: 13.5px; font-weight: 500; color: #E6EDF3; }
+.activity-meta  { font-size: 11.5px; color: #8B949E; }
+.activity-score { margin-left: auto; font-size: 13px; font-weight: 700; }
+
+/* ══ WEEKLY BAR CHART ══ */
+.week-chart { display: flex; align-items: flex-end; gap: 8px; height: 100px; padding-top: 8px; }
+.week-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+.week-bar { width: 100%; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #34D399, #059669); transition: opacity 0.2s; }
+.week-bar:hover { opacity: 0.8; }
+.week-bar.empty { background: #21262D; }
+.week-day { font-size: 10px; color: #8B949E; font-weight: 500; }
+
+/* ══ STREAK TRACKER ══ */
+.streak-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.streak-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+}
+.streak-dot.done  { background: #0D2818; color: #34D399; border: 1.5px solid #065F46; }
+.streak-dot.today { background: #059669; color: white; }
+.streak-dot.empty { background: #21262D; color: #484F58; border: 1.5px solid #30363D; }
+
+/* ══ PROGRESS BAR ══ */
+.progress-wrap { background: #21262D; border-radius: 999px; overflow: hidden; height: 8px; margin: 6px 0; }
+.progress-fill  { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+
+/* ══ HOLD TIMER BAR ══ */
+.hold-bar-wrap { background: #0D1B2A; border-radius: 999px; overflow: hidden; height: 12px; margin: 6px 0; }
+.hold-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #60A5FA, #A78BFA); transition: width 0.4s; }
+
+/* ══ PILL BADGES ══ */
+.pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; white-space: nowrap;
+}
+.pill-green  { background: #0D2818; color: #34D399; border: 1px solid #065F46; }
+.pill-amber  { background: #2A1E0A; color: #FBBF24; border: 1px solid #5F4A1E; }
+.pill-red    { background: #2D1215; color: #F87171; border: 1px solid #5F1E1E; }
+.pill-blue   { background: #0D1B2A; color: #60A5FA; border: 1px solid #1E3A5F; }
+.pill-purple { background: #1A0D2E; color: #A78BFA; border: 1px solid #3B2667; }
+.pill-gray   { background: #21262D; color: #8B949E; border: 1px solid #30363D; }
+
+/* ══ FEEDBACK CARDS ══ */
+.feedback-good {
+    background: #0D2818; border: 1px solid #065F46; border-left: 3px solid #34D399;
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;
+    font-size: 13px; color: #6EE7B7;
+}
+.feedback-warn {
+    background: #2A1E0A; border: 1px solid #5F4A1E; border-left: 3px solid #FBBF24;
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;
+    font-size: 13px; color: #FCD34D;
+}
+.feedback-err {
+    background: #2D1215; border: 1px solid #5F1E1E; border-left: 3px solid #F87171;
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;
+    font-size: 13px; color: #FCA5A5;
+}
+
+/* ══ JOINT GAUGE ══ */
+.joint-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0; border-bottom: 1px solid #21262D;
+}
+.joint-row:last-child { border-bottom: none; }
+.joint-name  { font-size: 12.5px; font-weight: 500; color: #C9D1D9; min-width: 165px; }
+.joint-angle { font-size: 13px; font-weight: 700; min-width: 46px; text-align: right; }
+.joint-range { font-size: 11px; color: #8B949E; min-width: 90px; text-align: right; }
+
+/* ══ POSE CARDS ══ */
+.pose-card {
+    background: #161B22; border: 1px solid #30363D; border-radius: 14px;
+    overflow: hidden; transition: all 0.2s; cursor: default;
+}
+.pose-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.35); transform: translateY(-2px); border-color: #065F46; }
+.pose-card-img {
+    width: 100%; height: 100px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0D2818, #0D1B2A);
+    border-bottom: 1px solid #30363D;
+}
+.pose-card-body { padding: 14px 16px; }
+.pose-card-name     { font-size: 14px; font-weight: 700; color: #E6EDF3; margin: 0; }
+.pose-card-sanskrit { font-size: 11.5px; color: #8B949E; margin: 2px 0 8px; font-style: italic; }
+.pose-card-desc     { font-size: 12px; color: #8B949E; line-height: 1.5; }
+
+/* ══ ANALYTICS CHART BARS ══ */
+.chart-bar-h { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
+.chart-bar-h-label {
+    font-size: 12.5px; color: #C9D1D9; font-weight: 500;
+    width: 140px; min-width: 140px; text-align: right;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chart-bar-h-track { flex: 1; height: 10px; background: #21262D; border-radius: 5px; overflow: hidden; }
+.chart-bar-h-fill  { height: 100%; border-radius: 5px; background: linear-gradient(90deg, #34D399, #059669); }
+.chart-bar-h-val   { font-size: 12.5px; font-weight: 700; color: #E6EDF3; min-width: 38px; text-align: right; }
+
+/* ══ SECTION HELPERS ══ */
+.section-divider { border: none; border-top: 1px solid #30363D; margin: 16px 0; }
+.section-title   { font-size: 14px; font-weight: 700; color: #E6EDF3; margin: 16px 0 10px; }
+.spacer-md       { height: 16px; }
+
+/* ══ EMPTY STATE ══ */
+.empty-state { text-align: center; padding: 48px 24px; color: #8B949E; }
+.empty-state-icon  { font-size: 48px; margin-bottom: 12px; }
+.empty-state-title { font-size: 16px; font-weight: 600; color: #C9D1D9; margin-bottom: 6px; }
+.empty-state-desc  { font-size: 13.5px; }
+
+/* ══ BIOMECHANICAL SCORE RING ══ */
+.score-ring-wrap { text-align: center; padding: 16px 12px; }
+.score-ring-num  { font-size: 52px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+.score-ring-pct  { font-size: 22px; }
+.score-ring-lbl  { font-size: 14px; font-weight: 600; margin-top: 4px; }
+.score-ring-sub  { font-size: 11px; font-weight: 600; color: #8B949E; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+
+/* ══ OVERRIDE STREAMLIT DEFAULTS ══ */
+.stSelectbox > label, .stRadio > label, .stCheckbox > label,
+.stSlider > label, .stTextInput > label, .stNumberInput > label {
+    font-size: 11.5px !important; font-weight: 600 !important;
+    color: #C9D1D9 !important; text-transform: uppercase; letter-spacing: 0.05em !important;
+}
+.stSelectbox [data-baseweb="select"] { background: #0D1117 !important; color: #E6EDF3 !important; border-color: #30363D !important; }
+.stSelectbox [data-baseweb="select"] * { color: #E6EDF3 !important; }
+.stTextInput input, .stNumberInput input { background: #0D1117 !important; color: #E6EDF3 !important; border-color: #30363D !important; }
+.stSlider [data-baseweb="slider"] div { color: #C9D1D9 !important; }
+.stCheckbox label span { color: #C9D1D9 !important; }
+.stButton > button {
+    font-family: 'Inter', sans-serif !important;
+    font-weight: 600 !important; border-radius: 8px !important; font-size: 13.5px !important;
+}
+div[data-testid="stTabs"] [role="tab"] { font-size: 13px !important; font-weight: 500 !important; color: #C9D1D9 !important; }
+div[data-testid="stTabs"] [role="tab"][aria-selected="true"] { color: #34D399 !important; }
+div[data-testid="stExpander"] summary { font-size: 13.5px !important; font-weight: 600 !important; color: #E6EDF3 !important; }
+.stDataFrame { border-radius: 10px !important; border: 1px solid #30363D !important; }
+.stAlert { border-radius: 10px !important; }
+div[data-testid="stCameraInput"] { border-radius: 12px !important; overflow: hidden; }
+
+/* ── Dark mode: Streamlit container borders ── */
+div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #161B22 !important; border-color: #30363D !important;
+}
+
+/* ── Dark mode: radio / general text ── */
+.stRadio label span, .stRadio div[role="radiogroup"] label { color: #C9D1D9 !important; }
+p, span, li, td, th, h1, h2, h3, h4, h5, h6 { color: #E6EDF3 !important; }
+.stMarkdown a { color: #58A6FF !important; }
+
+/* ══ RESPONSIVE ══ */
+@media (max-width: 768px) {
+    .main .block-container { padding-left: 1rem !important; padding-right: 1rem !important; }
+    .chart-bar-h-label { width: 100px; min-width: 100px; }
+    .joint-name { min-width: 120px; }
+}
+</style>
+"""
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -349,10 +665,16 @@ defaults = {
     "last_spoken_time":   0.0,
     "active_page":        "Dashboard",
     "total_reps":         0,
+    "dark_mode":          False,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+# ── Inject theme CSS ──────────────────────────────────────────────────────────
+st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
+_active_theme_css = DARK_THEME_CSS if st.session_state.dark_mode else LIGHT_THEME_CSS
+st.markdown(_active_theme_css, unsafe_allow_html=True)
 
 # ── Seeded demo/baseline data ─────────────────────────────────────────────────
 WEEK_SCORES = [78, 82, 0, 90, 85, 88, 0]
@@ -482,6 +804,19 @@ def render_sidebar():
             </div>
         </div>""")
 
+        # ── Theme Toggle ──────────────────────────────────────────────────────
+        _h('<div class="theme-toggle-wrap">')
+        is_dark = st.toggle(
+            "Dark Mode",
+            value=st.session_state.dark_mode,
+            key="theme_toggle",
+            help="Switch between light and dark interface"
+        )
+        _h('</div>')
+        if is_dark != st.session_state.dark_mode:
+            st.session_state.dark_mode = is_dark
+            st.rerun()
+
         # ── Navigation ───────────────────────────────────────────────────────
         PAGES = [
             ("Dashboard",        "Overview & session stats"),
@@ -545,14 +880,16 @@ def render_sidebar():
             f"{np.mean([h['score'] for h in st.session_state.session_history]):.0f}%"
             if st.session_state.session_history else "—"
         )
+        _chip_name_c = "#E6EDF3" if st.session_state.dark_mode else "#111827"
+        _chip_meta_c = "#8B949E" if st.session_state.dark_mode else "#9CA3AF"
         _h(f"""<div style="display:flex;align-items:center;gap:10px;padding:10px 20px 20px;">
             <div style="width:36px;height:36px;border-radius:50%;
                 background:linear-gradient(135deg,#059669,#10b981);
                 display:flex;align-items:center;justify-content:center;
                 font-size:15px;color:white;font-weight:700;flex-shrink:0;">R</div>
             <div>
-                <div style="font-size:13px;font-weight:600;color:#111827;">Rishabh Raj</div>
-                <div style="font-size:11px;color:#9CA3AF;">
+                <div style="font-size:13px;font-weight:600;color:{_chip_name_c};">Rishabh Raj</div>
+                <div style="font-size:11px;color:{_chip_meta_c};">
                     Streak: {st.session_state.current_streak}d &nbsp;·&nbsp; Session avg: {live_avg}
                 </div>
             </div>
