@@ -24,42 +24,12 @@ from PIL import Image
 # Ensure project root is in python path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-import importlib
-try:
-    import src.pose_detector
-    importlib.reload(src.pose_detector)
-    from src.pose_detector import PoseDetector, TemporalLandmarkFilter
-except Exception:
-    try:
-        from src.pose_detector import PoseDetector, TemporalLandmarkFilter
-    except Exception:
-        from src.pose_detector import PoseDetector
-        class TemporalLandmarkFilter:
-            def __init__(self, alpha: float = 0.65):
-                self.alpha = alpha
-                self.prev_landmarks = None
-            def filter(self, landmarks):
-                if not landmarks:
-                    self.prev_landmarks = None
-                    return None
-                if not self.prev_landmarks or len(self.prev_landmarks) != len(landmarks):
-                    self.prev_landmarks = [dict(lm) for lm in landmarks]
-                    return landmarks
-                smoothed = []
-                for curr, prev in zip(landmarks, self.prev_landmarks):
-                    s_lm = {
-                        "x": self.alpha * curr["x"] + (1 - self.alpha) * prev["x"],
-                        "y": self.alpha * curr["y"] + (1 - self.alpha) * prev["y"],
-                        "z": self.alpha * curr["z"] + (1 - self.alpha) * prev["z"],
-                        "visibility": curr.get("visibility", 1.0),
-                        "presence": curr.get("presence", 1.0),
-                    }
-                    smoothed.append(s_lm)
-                self.prev_landmarks = smoothed
-                return smoothed
-            def reset(self):
-                self.prev_landmarks = None
+# Clear any cached in-memory src modules so Streamlit hot-reload loads fresh definitions from disk
+for mod in list(sys.modules.keys()):
+    if mod == "src" or mod.startswith("src."):
+        del sys.modules[mod]
 
+from src.pose_detector import PoseDetector, TemporalLandmarkFilter
 from src.angle_calculator import AngleCalculator
 from src.classifier import YogaPoseClassifier
 from src.corrector import PostureCorrector
