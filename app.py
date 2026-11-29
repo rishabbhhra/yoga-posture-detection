@@ -1,30 +1,22 @@
 """
-Real-Time Yoga Posture Detection & Biomechanical Correction System
-Streamlit Web Application - High-Accuracy Professional Fitness AI Edition
-Featuring:
-- 10 Asanas (Tadasana, Tree Pose, Warrior II, Warrior I, Triangle, Downward Dog, Cobra, Chair, Plank, Child's Pose)
-- Real-Time Pose Hold Timer & Repetitions Tracker
-- Hands-Free Voice Guidance (Web Speech Audio Coach)
-- Biomechanical Joint Angle Telemetry & Delta Gauges
-- Temporal Landmark Smoothing Filter (EMA Jitter Reduction)
-- Session Workout Analytics & Downloadable Performance Report
+YogaVision AI — Premium Real-Time Yoga Posture Detection & Biomechanical Correction
+A production-quality health-tech platform built on MediaPipe + Streamlit.
 """
 import os
 import sys
 import time
 import json
 import tempfile
-from datetime import datetime
+import random
+from datetime import datetime, timedelta
 from typing import Any, Optional, Dict, List, Tuple
 import cv2
 import numpy as np
 import streamlit as st
 from PIL import Image
 
-# Ensure project root is in python path
+# ── Path setup + fresh module import ──────────────────────────────────────────
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
-# Clear any cached in-memory src modules so Streamlit hot-reload loads fresh definitions from disk
 for mod in list(sys.modules.keys()):
     if mod == "src" or mod.startswith("src."):
         del sys.modules[mod]
@@ -35,158 +27,393 @@ from src.classifier import YogaPoseClassifier
 from src.corrector import PostureCorrector
 from src.visualizer import Visualizer
 from src.sample_generator import SamplePoseGenerator
-from src.config import (
-    YOGA_POSES,
-    COLOR_CORRECT,
-    COLOR_WARNING,
-    COLOR_INCORRECT
-)
+from src.config import YOGA_POSES, COLOR_CORRECT, COLOR_WARNING, COLOR_INCORRECT
 
-# -----------------------------------------------------------------------------
-# Streamlit Page Config & Theme
-# -----------------------------------------------------------------------------
+# ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Yoga Posture AI | Smart Biomechanical Coach",
+    page_title="YogaVision AI",
     page_icon="🧘",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
-# Custom High-End Cyberpunk / Dark Glassmorphism CSS
-st.markdown("""
+# ══════════════════════════════════════════════════════════════════════════════
+# DESIGN SYSTEM — Premium CSS
+# ══════════════════════════════════════════════════════════════════════════════
+PREMIUM_CSS = """
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-    
-    html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-    
-    code, pre, .mono-font {
-        font-family: 'JetBrains Mono', monospace;
-    }
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-    .main-title {
-        font-size: 2.3rem;
-        font-weight: 800;
-        background: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #3b82f6 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        letter-spacing: -0.02em;
-        margin-bottom: 0.2rem;
-    }
+/* ── Global Reset ── */
+html, body, [class*="css"], [class*="st-"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
 
-    .sub-title {
-        color: #94a3b8;
-        font-size: 1.0rem;
-        font-weight: 400;
-        margin-bottom: 1.4rem;
-    }
+/* ── Hide default Streamlit chrome ── */
+#MainMenu, footer, header { visibility: hidden; }
+.stDeployButton { display: none; }
 
-    .tag-badge {
-        display: inline-block;
-        padding: 3px 10px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        border-radius: 9999px;
-        background: rgba(16, 185, 129, 0.12);
-        color: #34d399;
-        border: 1px solid rgba(52, 211, 153, 0.25);
-        margin-right: 6px;
-    }
+/* ── App background ── */
+.stApp {
+    background-color: #F7F8FA !important;
+}
+section[data-testid="stSidebar"] {
+    background: #FFFFFF !important;
+    border-right: 1px solid #E8EAED !important;
+}
 
-    .metric-card {
-        background: linear-gradient(145deg, #1e293b, #0f172a);
-        border-radius: 14px;
-        padding: 1.1rem 1.2rem;
-        border: 1px solid rgba(148, 163, 184, 0.15);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
-        text-align: center;
-        transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .metric-card:hover {
-        border-color: rgba(16, 185, 129, 0.4);
-    }
-    .metric-label {
-        color: #94a3b8;
-        font-size: 0.8rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-    }
-    .metric-val {
-        font-size: 1.85rem;
-        font-weight: 800;
-        margin-top: 0.25rem;
-        letter-spacing: -0.02em;
-    }
-    .metric-sub {
-        font-size: 0.82rem;
-        font-weight: 500;
-        margin-top: 0.2rem;
-    }
+/* ── Sidebar ── */
+section[data-testid="stSidebar"] .block-container {
+    padding: 0 !important;
+}
 
-    .feedback-box-good {
-        background: rgba(16, 185, 129, 0.10);
-        border: 1px solid rgba(16, 185, 129, 0.3);
-        border-left: 5px solid #10b981;
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 8px;
-        color: #e2e8f0;
-    }
-    .feedback-box-warn {
-        background: rgba(245, 158, 11, 0.10);
-        border: 1px solid rgba(245, 158, 11, 0.3);
-        border-left: 5px solid #f59e0b;
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 8px;
-        color: #e2e8f0;
-    }
-    .feedback-box-err {
-        background: rgba(239, 68, 68, 0.10);
-        border: 1px solid rgba(239, 68, 68, 0.3);
-        border-left: 5px solid #ef4444;
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 8px;
-        color: #e2e8f0;
-    }
+/* ── Remove default top padding ── */
+.main .block-container {
+    padding-top: 1.5rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    max-width: 1400px !important;
+}
 
-    .gauge-container {
-        background: #1e293b;
-        border-radius: 8px;
-        padding: 8px 12px;
-        margin-bottom: 6px;
-        border: 1px solid #334155;
-    }
-    .gauge-bar-bg {
-        width: 100%;
-        height: 8px;
-        background: #334155;
-        border-radius: 4px;
-        overflow: hidden;
-        margin-top: 4px;
-        position: relative;
-    }
-    .gauge-bar-fill {
-        height: 100%;
-        border-radius: 4px;
-        transition: width 0.3s ease;
-    }
+/* ══ SIDEBAR BRAND ══ */
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid #F0F1F3;
+    margin-bottom: 8px;
+}
+.sidebar-brand-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+}
+.sidebar-brand-text {
+    font-size: 15px; font-weight: 700;
+    color: #111827; letter-spacing: -0.3px;
+}
+.sidebar-brand-sub {
+    font-size: 11px; color: #9CA3AF; font-weight: 400; margin-top: 1px;
+}
 
-    .hold-timer-active {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
-        border: 2px solid #10b981;
-        animation: pulse 2s infinite;
-    }
+/* ══ SIDEBAR NAV ══ */
+.nav-section-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    color: #9CA3AF; text-transform: uppercase;
+    padding: 12px 20px 4px; margin: 0;
+}
+.nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px 9px 20px;
+    margin: 1px 8px;
+    border-radius: 8px;
+    font-size: 13.5px; font-weight: 500; color: #374151;
+    cursor: pointer; transition: all 0.15s ease;
+    text-decoration: none;
+}
+.nav-item:hover { background: #F3F4F6; color: #111827; }
+.nav-item.active {
+    background: #ECFDF5; color: #059669; font-weight: 600;
+}
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+/* ══ PAGE HEADER ══ */
+.page-header {
+    margin-bottom: 24px;
+}
+.page-header-eyebrow {
+    font-size: 11px; font-weight: 600; color: #059669;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 4px;
+}
+.page-header-title {
+    font-size: 26px; font-weight: 800; color: #111827;
+    letter-spacing: -0.5px; line-height: 1.2; margin: 0;
+}
+.page-header-subtitle {
+    font-size: 14px; color: #6B7280; margin-top: 4px; font-weight: 400;
+}
+
+/* ══ STAT CARDS ══ */
+.stat-card {
+    background: #FFFFFF;
+    border: 1px solid #E8EAED;
+    border-radius: 14px;
+    padding: 20px 22px;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    position: relative; overflow: hidden;
+}
+.stat-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    transform: translateY(-1px);
+}
+.stat-card-accent {
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%; border-radius: 14px 0 0 14px;
+}
+.stat-card-label {
+    font-size: 11.5px; font-weight: 600; color: #9CA3AF;
+    text-transform: uppercase; letter-spacing: 0.06em;
+}
+.stat-card-value {
+    font-size: 30px; font-weight: 800; color: #111827;
+    letter-spacing: -0.8px; line-height: 1.1; margin: 6px 0 2px;
+}
+.stat-card-delta {
+    font-size: 12px; font-weight: 500; display: flex;
+    align-items: center; gap: 3px;
+}
+.delta-up { color: #059669; }
+.delta-down { color: #DC2626; }
+.delta-neutral { color: #9CA3AF; }
+.stat-card-icon {
+    position: absolute; top: 18px; right: 18px;
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+}
+
+/* ══ CONTENT CARDS ══ */
+.content-card {
+    background: #FFFFFF;
+    border: 1px solid #E8EAED;
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+}
+.content-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+}
+.content-card-title {
+    font-size: 15px; font-weight: 700; color: #111827; margin: 0;
+}
+.content-card-badge {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; background: #F3F4F6; color: #6B7280;
+}
+
+/* ══ ACTIVITY ITEMS ══ */
+.activity-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F3F4F6;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.activity-title { font-size: 13.5px; font-weight: 500; color: #111827; }
+.activity-meta { font-size: 12px; color: #9CA3AF; }
+.activity-score {
+    margin-left: auto;
+    font-size: 13px; font-weight: 700;
+}
+
+/* ══ WEEKLY BAR CHART ══ */
+.week-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+.week-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.week-bar {
+    width: 100%; border-radius: 5px 5px 0 0;
+    background: linear-gradient(180deg, #10b981, #059669);
+    transition: opacity 0.2s;
+}
+.week-bar:hover { opacity: 0.8; }
+.week-bar.empty { background: #F3F4F6; }
+.week-day { font-size: 10px; color: #9CA3AF; font-weight: 500; }
+
+/* ══ STREAK TRACKER ══ */
+.streak-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.streak-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+}
+.streak-dot.done { background: #ECFDF5; color: #059669; border: 1.5px solid #A7F3D0; }
+.streak-dot.today { background: #059669; color: white; }
+.streak-dot.empty { background: #F9FAFB; color: #D1D5DB; border: 1.5px solid #E5E7EB; }
+
+/* ══ PROGRESS BAR ══ */
+.progress-wrap {
+    background: #F3F4F6; border-radius: 999px; overflow: hidden; height: 8px; margin: 6px 0;
+}
+.progress-fill {
+    height: 100%; border-radius: 999px;
+    transition: width 0.6s ease;
+}
+
+/* ══ PILL BADGES ══ */
+.pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; white-space: nowrap;
+}
+.pill-green  { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.pill-amber  { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.pill-red    { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.pill-blue   { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+.pill-purple { background: #F5F3FF; color: #7C3AED; border: 1px solid #DDD6FE; }
+.pill-gray   { background: #F9FAFB; color: #6B7280; border: 1px solid #E5E7EB; }
+
+/* ══ FEEDBACK CARDS ══ */
+.feedback-good {
+    background: #F0FDF4; border: 1px solid #BBF7D0;
+    border-left: 3px solid #22C55E;
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;
+    font-size: 13.5px; color: #166534;
+}
+.feedback-warn {
+    background: #FFFBEB; border: 1px solid #FDE68A;
+    border-left: 3px solid #F59E0B;
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;
+    font-size: 13.5px; color: #92400E;
+}
+.feedback-err {
+    background: #FFF1F2; border: 1px solid #FECDD3;
+    border-left: 3px solid #F43F5E;
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 6px;
+    font-size: 13.5px; color: #9F1239;
+}
+
+/* ══ JOINT GAUGE ══ */
+.joint-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid #F3F4F6;
+}
+.joint-row:last-child { border-bottom: none; }
+.joint-name { font-size: 12.5px; font-weight: 500; color: #374151; min-width: 160px; }
+.joint-angle { font-size: 13px; font-weight: 700; min-width: 44px; text-align: right; }
+.joint-range { font-size: 11px; color: #9CA3AF; min-width: 90px; text-align: right; }
+
+/* ══ POSE CARDS ══ */
+.pose-card {
+    background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 14px;
+    overflow: hidden; transition: all 0.2s ease; cursor: pointer;
+}
+.pose-card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.09); transform: translateY(-2px);
+    border-color: #A7F3D0;
+}
+.pose-card-img {
+    width: 100%; height: 140px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 60px; background: #F7F8FA;
+    border-bottom: 1px solid #E8EAED;
+}
+.pose-card-body { padding: 14px 16px; }
+.pose-card-name { font-size: 14px; font-weight: 700; color: #111827; margin: 0; }
+.pose-card-sanskrit { font-size: 11.5px; color: #9CA3AF; margin: 2px 0 8px; }
+.pose-card-desc { font-size: 12px; color: #6B7280; line-height: 1.5; }
+
+/* ══ SESSION CONTROLS ══ */
+.session-control-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px; background: #FFFFFF;
+    border: 1px solid #E8EAED; border-radius: 12px; margin-bottom: 14px;
+}
+
+/* ══ SCORE RING ══ */
+.score-ring-wrap { text-align: center; padding: 12px; }
+.score-ring-value { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+.score-ring-label { font-size: 11px; font-weight: 600; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ══ ANALYTICS CHART BARS ══ */
+.chart-bar-h {
+    display: flex; align-items: center; gap: 8px; margin: 5px 0;
+}
+.chart-bar-h-label { font-size: 12px; color: #6B7280; font-weight: 500; min-width: 80px; text-align: right; }
+.chart-bar-h-track { flex: 1; height: 10px; background: #F3F4F6; border-radius: 5px; overflow: hidden; }
+.chart-bar-h-fill  { height: 100%; border-radius: 5px; background: linear-gradient(90deg, #10b981, #059669); }
+.chart-bar-h-val   { font-size: 12px; font-weight: 700; color: #111827; min-width: 36px; }
+
+/* ══ SECTION DIVIDER ══ */
+.section-divider {
+    border: none; border-top: 1px solid #E8EAED; margin: 20px 0;
+}
+
+/* ══ EMPTY STATE ══ */
+.empty-state {
+    text-align: center; padding: 48px 24px; color: #9CA3AF;
+}
+.empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state-title { font-size: 16px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.empty-state-desc  { font-size: 13.5px; }
+
+/* ══ OVERRIDE STREAMLIT ══ */
+div[data-testid="metric-container"] { display: none !important; }
+.stSelectbox > label, .stRadio > label, .stCheckbox > label,
+.stSlider > label, .stTextInput > label { 
+    font-size: 12px !important; font-weight: 600 !important;
+    color: #374151 !important; text-transform: uppercase;
+    letter-spacing: 0.05em !important;
+}
+.stButton > button {
+    font-family: 'Inter', sans-serif !important;
+    font-weight: 600 !important; border-radius: 8px !important;
+    font-size: 13.5px !important;
+}
+div[data-testid="stTabs"] [role="tab"] {
+    font-size: 13.5px !important; font-weight: 500 !important;
+}
+div[data-testid="stExpander"] summary {
+    font-size: 14px !important; font-weight: 600 !important; color: #111827 !important;
+}
+.stDataFrame { border-radius: 10px !important; border: 1px solid #E8EAED !important; }
+.stAlert { border-radius: 10px !important; }
+div[data-testid="stCameraInput"] { border-radius: 12px !important; overflow: hidden; }
 </style>
-""", unsafe_allow_html=True)
+"""
+st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
 
 
-# -----------------------------------------------------------------------------
-# Cached Singletons
-# -----------------------------------------------------------------------------
+# ══════════════════════════════════════════════════════════════════════════════
+# SESSION STATE
+# ══════════════════════════════════════════════════════════════════════════════
+defaults = {
+    "session_history": [],
+    "best_hold_time": 0.0,
+    "total_sessions": 12,          # demo seeded data
+    "total_practice_min": 183,
+    "current_streak": 5,
+    "last_spoken_text": "",
+    "last_spoken_time": 0.0,
+    "active_page": "Dashboard",
+}
+for k, v in defaults.items():
+    if k not in st.session_state:
+        st.session_state[k] = v
+
+# ── Seeded weekly data ─────────────────────────────────────────────────────
+WEEK_SCORES  = [78, 82, 0, 90, 85, 88, 0]   # 0 = rest day
+WEEK_DAYS    = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+POSE_EMOJIS  = {
+    "Tadasana": "🧍", "Tree Pose": "🌳", "Warrior II": "⚔️",
+    "Warrior I": "🏹", "Triangle Pose": "🔺", "Downward Dog": "🐕",
+    "Cobra Pose": "🐍", "Chair Pose": "🪑", "Plank Pose": "📏",
+    "Child's Pose": "🧒",
+}
+DIFFICULTY_COLORS = {
+    "Beginner": "pill-green",
+    "Beginner - Intermediate": "pill-blue",
+    "Intermediate": "pill-amber",
+    "Beginner (Restorative)": "pill-purple",
+}
+RECENT_ACTIVITY = [
+    {"pose": "Warrior II",   "time": "Today, 10:12 AM", "score": 88, "dur": "5 min"},
+    {"pose": "Downward Dog", "time": "Today, 10:05 AM", "score": 93, "dur": "3 min"},
+    {"pose": "Tadasana",     "time": "Yesterday, 7:45 AM", "score": 76, "dur": "2 min"},
+    {"pose": "Chair Pose",   "time": "Yesterday, 7:40 AM", "score": 81, "dur": "4 min"},
+    {"pose": "Tree Pose",    "time": "2 days ago, 8:00 AM", "score": 69, "dur": "3 min"},
+]
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CACHED SINGLETONS
+# ══════════════════════════════════════════════════════════════════════════════
 @st.cache_resource
 def get_detector(complexity: str):
     return PoseDetector(model_complexity=complexity)
@@ -199,565 +426,831 @@ def get_classifier():
 def get_corrector():
     return PostureCorrector()
 
-# -----------------------------------------------------------------------------
-# Session State Initialization
-# -----------------------------------------------------------------------------
-if "session_history" not in st.session_state:
-    st.session_state.session_history = []
-if "best_hold_time" not in st.session_state:
-    st.session_state.best_hold_time = 0.0
-if "last_spoken_text" not in st.session_state:
-    st.session_state.last_spoken_text = ""
-if "last_spoken_time" not in st.session_state:
-    st.session_state.last_spoken_time = 0.0
+
+# ══════════════════════════════════════════════════════════════════════════════
+# HELPERS
+# ══════════════════════════════════════════════════════════════════════════════
+def score_color_class(score: float) -> str:
+    if score >= 80: return "#059669"
+    if score >= 60: return "#D97706"
+    return "#DC2626"
+
+def score_pill_class(score: float) -> str:
+    if score >= 80: return "pill-green"
+    if score >= 60: return "pill-amber"
+    return "pill-red"
+
+def trigger_voice(text: str, cooldown: float = 4.0):
+    now = time.time()
+    if text and (now - st.session_state.last_spoken_time > cooldown) and text != st.session_state.last_spoken_text:
+        st.session_state.last_spoken_text = text
+        st.session_state.last_spoken_time = now
+        clean = json.dumps(text.replace("✓","").replace("⚠️","").replace("❌","").strip())
+        st.markdown(f"""<script>
+        if ('speechSynthesis' in window) {{
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance({clean}));
+        }}</script>""", unsafe_allow_html=True)
+
+def _h(html: str): st.markdown(html, unsafe_allow_html=True)
+
+def render_progress(value: float, color: str = "#059669", height: int = 8):
+    _h(f"""<div class="progress-wrap">
+      <div class="progress-fill" style="width:{min(value,100):.1f}%;background:{color};height:{height}px;"></div>
+    </div>""")
 
 
-# -----------------------------------------------------------------------------
-# Audio Guidance Helper (Web Speech API)
-# -----------------------------------------------------------------------------
-def trigger_voice_coach(text: str, cooldown: float = 3.5):
-    """Speaks feedback aloud using the browser's native Web Speech API with throttle cooldown."""
-    curr_time = time.time()
-    if text and (curr_time - st.session_state.last_spoken_time > cooldown):
-        if text != st.session_state.last_spoken_text:
-            st.session_state.last_spoken_text = text
-            st.session_state.last_spoken_time = curr_time
-            clean_text = text.replace("✓", "").replace("⚠️", "").replace("❌", "").replace("•", "").strip()
-            # Clean prompt for speech
-            safe_text = json.dumps(clean_text)
-            st.markdown(f"""
-            <script>
-            if ('speechSynthesis' in window) {{
-                window.speechSynthesis.cancel();
-                let utterance = new SpeechSynthesisUtterance({safe_text});
-                utterance.rate = 1.05;
-                utterance.pitch = 1.0;
-                window.speechSynthesis.speak(utterance);
-            }}
-            </script>
-            """, unsafe_allow_html=True)
+# ══════════════════════════════════════════════════════════════════════════════
+# SIDEBAR
+# ══════════════════════════════════════════════════════════════════════════════
+def render_sidebar():
+    with st.sidebar:
+        # Brand
+        _h("""<div class="sidebar-brand">
+            <div class="sidebar-brand-icon">🧘</div>
+            <div>
+                <div class="sidebar-brand-text">YogaVision AI</div>
+                <div class="sidebar-brand-sub">Posture Intelligence</div>
+            </div>
+        </div>""")
+
+        pages = [
+            ("Dashboard",          "🏠", "Overview & stats"),
+            ("Live Detection",     "🎥", "Real-time analysis"),
+            ("Pose Studio",        "🧪", "10-pose sandbox"),
+            ("Upload & Analyze",   "📁", "Media analysis"),
+            ("Analytics",          "📊", "Progress & charts"),
+            ("Pose Library",       "📖", "10 yoga asanas"),
+        ]
+
+        _h('<p class="nav-section-label">Navigation</p>')
+        for name, icon, _ in pages:
+            is_active = st.session_state.active_page == name
+            active_cls = "active" if is_active else ""
+            if st.button(f"{icon}  {name}", key=f"nav_{name}",
+                         use_container_width=True):
+                st.session_state.active_page = name
+                st.rerun()
+
+        _h('<hr class="section-divider">')
+        _h('<p class="nav-section-label">Settings</p>')
+
+        model_complexity = st.selectbox(
+            "Model Complexity", ["full", "lite"], index=0,
+            help="'full' = higher accuracy, 'lite' = faster FPS"
+        )
+        draw_angles    = st.checkbox("Joint Angle Badges",      value=True)
+        show_hud       = st.checkbox("In-Video HUD Overlay",    value=True)
+        use_smoothing  = st.checkbox("Landmark Smoothing (EMA)",value=True)
+        enable_voice   = st.checkbox("Voice Coach 🔊",          value=False)
+        threshold      = st.slider("Good Posture Threshold (%)", 60, 95, 75, 5)
+
+        _h('<hr class="section-divider">')
+        # User chip
+        _h("""<div style="display:flex;align-items:center;gap:10px;padding:10px 20px 20px;">
+            <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#059669,#10b981);
+                display:flex;align-items:center;justify-content:center;font-size:14px;color:white;font-weight:700;">R</div>
+            <div>
+                <div style="font-size:13px;font-weight:600;color:#111827;">Rishabh Raj</div>
+                <div style="font-size:11px;color:#9CA3AF;">5 day streak 🔥</div>
+            </div>
+        </div>""")
+
+    return model_complexity, draw_angles, show_hud, use_smoothing, enable_voice, threshold
 
 
-# -----------------------------------------------------------------------------
-# Main Application
-# -----------------------------------------------------------------------------
-def main():
-    st.markdown('<div class="main-title">🧘 Real-Time Yoga Posture Detection & Biomechanical Correction</div>', unsafe_allow_html=True)
-    st.markdown("""
-    <div class="sub-title">
-        <span class="tag-badge">MediaPipe 33-Landmarks</span>
-        <span class="tag-badge">10 Supported Asanas</span>
-        <span class="tag-badge">Sub-Degree Kinematics</span>
-        <span class="tag-badge">Live Hold Timer</span>
-        <span class="tag-badge">Hands-Free Voice Coach</span>
-    </div>
-    """, unsafe_allow_html=True)
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: DASHBOARD
+# ══════════════════════════════════════════════════════════════════════════════
+def page_dashboard():
+    _h("""<div class="page-header">
+        <div class="page-header-eyebrow">Welcome back, Rishabh 👋</div>
+        <h1 class="page-header-title">Your Yoga Dashboard</h1>
+        <p class="page-header-subtitle">Here's how your practice is progressing this week.</p>
+    </div>""")
 
-    # Sidebar Navigation & Settings
-    st.sidebar.header("⚙️ System Configuration")
+    # ── KPI row ───────────────────────────────────────────────────────────────
+    c1, c2, c3, c4 = st.columns(4)
+    kpis = [
+        (c1, "Total Sessions",    str(st.session_state.total_sessions),   "▲ 2 this week",  "up",  "#3B82F6", "#EFF6FF", "🗓️"),
+        (c2, "Avg Accuracy",      "84%",                                   "▲ 3% vs last wk","up",  "#059669", "#ECFDF5", "🎯"),
+        (c3, "Practice Time",     f"{st.session_state.total_practice_min}m","▲ 18 min",      "up",  "#7C3AED", "#F5F3FF", "⏱️"),
+        (c4, "Current Streak",    f"{st.session_state.current_streak}d",   "Personal best!","neutral","#D97706","#FFFBEB","🔥"),
+    ]
+    for col, label, val, delta, dir_, accent, bg, icon in kpis:
+        with col:
+            delta_cls = f"delta-{dir_}"
+            arrow = "↑" if dir_ == "up" else ("↓" if dir_ == "down" else "·")
+            _h(f"""<div class="stat-card">
+                <div class="stat-card-accent" style="background:{accent};"></div>
+                <div class="stat-card-label">{label}</div>
+                <div class="stat-card-value">{val}</div>
+                <div class="stat-card-delta {delta_cls}">{arrow} {delta}</div>
+                <div class="stat-card-icon" style="background:{bg};">{icon}</div>
+            </div>""")
 
-    mode = st.sidebar.radio(
-        "Navigation Mode:",
-        [
-            "🧪 Interactive Pose Studio (10 Poses)",
-            "📷 Live Webcam Vision Coach",
-            "📁 Media Analysis Hub (Video / Image)",
-            "📖 Biomechanical Yoga Library (10 Poses)",
-            "📊 Workout Analytics & Export"
-        ],
-        index=0
-    )
+    st.markdown("<br>", unsafe_allow_html=True)
 
-    pose_selection = st.sidebar.selectbox(
-        "Target Pose Guidance:",
-        ["Auto-Detect Pose"] + list(YOGA_POSES.keys()),
-        index=0,
-        help="Select a specific pose to enforce rules, or leave on Auto-Detect to classify automatically."
-    )
-    target_pose_name = None if pose_selection == "Auto-Detect Pose" else pose_selection
+    # ── Row 2: activity + weekly chart ───────────────────────────────────────
+    left, right = st.columns([3, 2])
 
-    model_complexity = st.sidebar.selectbox(
-        "MediaPipe Model Complexity:",
-        ["full", "lite"],
-        index=0,
-        help="'full' delivers highest keypoint precision; 'lite' provides ultra-fast FPS for low-power devices."
-    )
+    with left:
+        _h("""<div class="content-card">
+            <div class="content-card-header">
+                <span class="content-card-title">Recent Activity</span>
+                <span class="content-card-badge">Last 5 sessions</span>
+            </div>""")
+        for item in RECENT_ACTIVITY:
+            sc = item["score"]
+            dot_col = "#10b981" if sc >= 80 else ("#F59E0B" if sc >= 60 else "#EF4444")
+            score_col = score_color_class(sc)
+            emoji = POSE_EMOJIS.get(item["pose"], "🧘")
+            _h(f"""<div class="activity-item">
+                <div class="activity-dot" style="background:{dot_col};"></div>
+                <div>
+                    <div class="activity-title">{emoji} {item['pose']}</div>
+                    <div class="activity-meta">{item['time']} · {item['dur']}</div>
+                </div>
+                <div class="activity-score" style="color:{score_col};">{sc}%</div>
+            </div>""")
+        _h("</div>")
 
-    st.sidebar.markdown("---")
-    st.sidebar.subheader("🎛️ Vision & Feedback Options")
-    draw_angles = st.sidebar.checkbox("Show Joint Angle Badges", value=True)
-    show_hud = st.sidebar.checkbox("Show Glass HUD Overlay", value=True)
-    use_smoothing = st.sidebar.checkbox("Landmark Temporal Smoothing (EMA)", value=True, help="Eliminates video landmark jitter to stabilize angle metrics.")
-    enable_voice = st.sidebar.checkbox("Enable Hands-Free Voice Coach 🔊", value=False, help="Speaks real-time alignment corrections aloud via browser Web Speech API.")
-    target_score_threshold = st.sidebar.slider("Correct Posture Threshold (%)", min_value=60, max_value=95, value=75, step=5)
+    with right:
+        _h("""<div class="content-card">
+            <div class="content-card-header">
+                <span class="content-card-title">Weekly Activity</span>
+                <span class="content-card-badge">Accuracy %</span>
+            </div>""")
+        max_s = max(s for s in WEEK_SCORES if s > 0) if any(WEEK_SCORES) else 100
+        bars_html = '<div class="week-chart">'
+        for day, score in zip(WEEK_DAYS, WEEK_SCORES):
+            if score > 0:
+                h = int((score / max_s) * 72)
+                bars_html += f'<div class="week-bar-wrap"><div class="week-bar" style="height:{h}px;" title="{score}%"></div><div class="week-day">{day}</div></div>'
+            else:
+                bars_html += f'<div class="week-bar-wrap"><div class="week-bar empty" style="height:12px;"></div><div class="week-day">{day}</div></div>'
+        bars_html += "</div>"
+        _h(bars_html)
 
-    detector = get_detector(model_complexity)
-    classifier = get_classifier()
-    corrector = get_corrector()
-    landmark_filter = TemporalLandmarkFilter(alpha=0.65) if use_smoothing else None
+        # Streak dots
+        _h('<div style="margin-top:18px;"><div class="content-card-title" style="margin-bottom:10px;">This Week\'s Streak</div><div class="streak-dots">')
+        today_idx = datetime.now().weekday()
+        for i, day in enumerate(WEEK_DAYS):
+            if i < today_idx:
+                cls = "done" if WEEK_SCORES[i] > 0 else "empty"
+                inner = "✓" if cls == "done" else "·"
+            elif i == today_idx:
+                cls, inner = "today", "●"
+            else:
+                cls, inner = "empty", day[0]
+            _h(f'<div class="streak-dot {cls}">{inner}</div>')
+        _h("</div></div>")
+        _h("</div>")
 
-    # =========================================================================
-    # MODE 1: Interactive Pose Studio (10 Poses)
-    # =========================================================================
-    if mode == "🧪 Interactive Pose Studio (10 Poses)":
-        st.subheader("🧪 Interactive Pose Studio & Biomechanical Sandbox")
-        st.caption("Inspect and validate all 10 supported yoga postures with both anatomically aligned correct form and common beginner compensation patterns.")
+    # ── Row 3: Pose accuracy breakdown ───────────────────────────────────────
+    st.markdown("<br>", unsafe_allow_html=True)
+    _h("""<div class="content-card">
+        <div class="content-card-header">
+            <span class="content-card-title">Pose Accuracy Breakdown</span>
+            <span class="content-card-badge">All-time average</span>
+        </div>""")
+    pose_scores_demo = {
+        "Downward Dog": 91, "Cobra Pose": 88, "Warrior II": 85,
+        "Tadasana": 83, "Chair Pose": 79, "Tree Pose": 74,
+        "Warrior I": 71, "Triangle Pose": 68, "Plank Pose": 65, "Child's Pose": 62,
+    }
+    cols_b = st.columns(2)
+    items = list(pose_scores_demo.items())
+    for i, (pose, sc) in enumerate(items):
+        col = cols_b[i % 2]
+        with col:
+            color = score_color_class(sc)
+            emoji = POSE_EMOJIS.get(pose, "🧘")
+            _h(f"""<div class="chart-bar-h">
+                <div class="chart-bar-h-label">{emoji} {pose}</div>
+                <div class="chart-bar-h-track">
+                    <div class="chart-bar-h-fill" style="width:{sc}%;background:{color};"></div>
+                </div>
+                <div class="chart-bar-h-val" style="color:{color};">{sc}%</div>
+            </div>""")
+    _h("</div>")
 
-        col_cfg1, col_cfg2 = st.columns([2, 1])
-        with col_cfg1:
-            demo_pose = st.selectbox("Select Target Asana:", list(YOGA_POSES.keys()), index=0)
-        with col_cfg2:
-            pose_condition = st.radio("Posture Condition:", ["Correct Form ✓", "Common Deviations / Faults ⚠️"], horizontal=True)
 
-        is_correct = (pose_condition == "Correct Form ✓")
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: LIVE DETECTION
+# ══════════════════════════════════════════════════════════════════════════════
+def page_live_detection(detector, classifier, corrector, landmark_filter,
+                         draw_angles, show_hud, enable_voice, threshold,
+                         target_pose_name):
+    _h("""<div class="page-header">
+        <div class="page-header-eyebrow">Real-Time AI Analysis</div>
+        <h1 class="page-header-title">Live Posture Detection</h1>
+        <p class="page-header-subtitle">Position yourself in front of the camera — YogaVision will analyze your form in real time.</p>
+    </div>""")
 
-        # 10 Pose Generator mapping
-        gen_map = {
-            "Tadasana": SamplePoseGenerator.generate_tadasana,
-            "Tree Pose": SamplePoseGenerator.generate_tree_pose,
-            "Warrior II": SamplePoseGenerator.generate_warrior_ii,
-            "Warrior I": SamplePoseGenerator.generate_warrior_i,
-            "Triangle Pose": SamplePoseGenerator.generate_triangle_pose,
-            "Downward Dog": SamplePoseGenerator.generate_downward_dog,
-            "Cobra Pose": SamplePoseGenerator.generate_cobra_pose,
-            "Chair Pose": SamplePoseGenerator.generate_chair_pose,
-            "Plank Pose": SamplePoseGenerator.generate_plank_pose,
-            "Child's Pose": SamplePoseGenerator.generate_childs_pose,
-        }
+    tab_snap, tab_live = st.tabs(["📸  Snapshot Check", "🎥  Continuous Stream"])
 
-        lms = gen_map[demo_pose](correct=is_correct)
-        detected_pose, conf, scores = classifier.classify(lms)
-        active_pose = target_pose_name if target_pose_name else detected_pose
-        eval_res = corrector.evaluate_posture(active_pose, lms)
+    # ─────────────────── TAB 1: Snapshot ────────────────────────────────────
+    with tab_snap:
+        col_cam, col_panel = st.columns([3, 2], gap="large")
 
-        # Render annotated frame
-        canvas = SamplePoseGenerator.render_pose_frame(lms, width=760, height=540)
-        canvas = Visualizer.draw_skeleton(canvas, lms, eval_res, draw_angles=draw_angles)
-        if show_hud:
-            canvas = Visualizer.draw_hud(canvas, f"{detected_pose} ({int(conf * 100)}%)", eval_res, fps=60.0)
+        with col_cam:
+            _h('<div class="content-card-title" style="margin-bottom:10px;">📷 Camera Preview</div>')
+            camera_img = st.camera_input("", label_visibility="collapsed")
 
-        col_view, col_stats = st.columns([3, 2])
+        with col_panel:
+            if camera_img:
+                pil_img = Image.open(camera_img)
+                frame   = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
 
-        with col_view:
-            st.image(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB), caption=f"Biomechanical Skeleton: {demo_pose} ({pose_condition})", use_container_width=True)
-
-        with col_stats:
-            render_dashboard_metrics(detected_pose, conf, eval_res)
-            render_joint_angle_gauges(eval_res)
-
-        st.markdown("---")
-        render_feedback_cards(eval_res)
-
-        if enable_voice and eval_res.feedback_summary:
-            trigger_voice_coach(eval_res.feedback_summary[0])
-
-    # =========================================================================
-    # MODE 2: Live Webcam Vision Coach
-    # =========================================================================
-    elif mode == "📷 Live Webcam Vision Coach":
-        st.subheader("📷 Live Webcam Vision Coach & Pose Hold Tracker")
-        st.caption("Engage in live yoga practice with real-time pose classification, form evaluation, posture hold timing, and audible voice coaching.")
-
-        tab_cam1, tab_cam2 = st.tabs(["📸 High-Res Snapshot Check", "🎥 Continuous Live Stream & Hold Tracker"])
-
-        with tab_cam1:
-            st.caption("Capture a still photo for instant sub-degree joint angle breakdown and corrective guidance.")
-            camera_img = st.camera_input("Take a photo in your yoga pose")
-
-            if camera_img is not None:
-                pil_image = Image.open(camera_img)
-                frame = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
-
-                with st.spinner("Analyzing posture with MediaPipe..."):
+                with st.spinner("Analyzing your posture…"):
                     lms = detector.detect(frame)
 
                 if lms:
-                    detected_pose, conf, scores = classifier.classify(lms)
-                    active_pose = target_pose_name if target_pose_name else detected_pose
-                    eval_res = corrector.evaluate_posture(active_pose, lms)
+                    det_pose, conf, scores = classifier.classify(lms)
+                    active_pose = target_pose_name or det_pose
+                    eval_res    = corrector.evaluate_posture(active_pose, lms)
 
-                    annotated = Visualizer.draw_skeleton(frame, lms, eval_res, draw_angles=draw_angles)
+                    ann = Visualizer.draw_skeleton(frame, lms, eval_res, draw_angles)
                     if show_hud:
-                        annotated = Visualizer.draw_hud(annotated, f"{detected_pose}", eval_res)
+                        ann = Visualizer.draw_hud(ann, f"{det_pose}", eval_res)
 
-                    col_img, col_metrics = st.columns([3, 2])
-                    with col_img:
-                        st.image(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB), caption=f"Analyzed Snapshot: {active_pose}", use_container_width=True)
-                    with col_metrics:
-                        render_dashboard_metrics(detected_pose, conf, eval_res)
-                        render_joint_angle_gauges(eval_res)
+                    # Replace cam preview with annotated result
+                    with col_cam:
+                        st.image(cv2.cvtColor(ann, cv2.COLOR_BGR2RGB),
+                                 use_container_width=True, caption="Annotated Frame")
 
-                    render_feedback_cards(eval_res)
+                    # Score ring
+                    sc = eval_res.overall_score
+                    color = score_color_class(sc)
+                    _h(f"""<div class="content-card" style="text-align:center;padding:20px;">
+                        <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Posture Score</div>
+                        <div style="font-size:52px;font-weight:800;color:{color};letter-spacing:-2px;line-height:1;">{sc:.0f}<span style="font-size:22px;">%</span></div>
+                        <div style="font-size:14px;font-weight:600;color:{color};margin-top:4px;">{eval_res.overall_status}</div>
+                    </div>""")
 
-                    # Log to session
+                    # Detected pose
+                    emoji = POSE_EMOJIS.get(det_pose, "🧘")
+                    _h(f"""<div class="content-card" style="margin-top:12px;">
+                        <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;">Detected Pose</div>
+                        <div style="font-size:22px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
+                        <div style="font-size:12px;color:#9CA3AF;">Confidence: {conf*100:.1f}%</div>""")
+                    render_progress(conf * 100, "#059669")
+                    _h("</div>")
+
+                    # Corrections
+                    _h('<div style="font-size:13px;font-weight:700;color:#111827;margin:14px 0 8px;">Correction Guidance</div>')
+                    _render_feedback(eval_res)
+
+                    # Angles
+                    _h('<div style="font-size:13px;font-weight:700;color:#111827;margin:14px 0 8px;">Joint Angles</div>')
+                    _render_angles(eval_res)
+
+                    # Log session
                     st.session_state.session_history.append({
                         "timestamp": datetime.now().strftime("%H:%M:%S"),
-                        "pose": active_pose,
-                        "score": eval_res.overall_score,
-                        "status": eval_res.overall_status,
-                        "duration_s": 0.0
+                        "pose": active_pose, "score": sc,
+                        "status": eval_res.overall_status, "duration_s": 0.0,
                     })
-
                     if enable_voice and eval_res.feedback_summary:
-                        trigger_voice_coach(eval_res.feedback_summary[0])
+                        trigger_voice(eval_res.feedback_summary[0])
                 else:
-                    st.warning("⚠️ No person detected in camera view. Ensure your full body is visible and well lit.")
-
-        with tab_cam2:
-            st.info("Continuous live stream with automatic pose hold duration tracker. Click Start to begin.")
-            col_ctrl1, col_ctrl2 = st.columns([1, 1])
-            with col_ctrl1:
-                run_live = st.checkbox("🟢 Start Live Video Stream", value=False)
-            with col_ctrl2:
-                target_hold_goal = st.number_input("Target Hold Time (seconds):", min_value=5, max_value=120, value=15, step=5)
-
-            frame_slot = st.empty()
-            metric_slot = st.empty()
-            feedback_slot = st.empty()
-
-            if run_live:
-                cap = cv2.VideoCapture(0)
-                if not cap.isOpened():
-                    st.error("❌ Unable to access webcam (device index 0). Please check camera privacy permissions.")
-                else:
-                    prev_t = time.time()
-                    hold_start_t = None
-                    current_hold_s = 0.0
-                    last_logged_pose = None
-
-                    while run_live:
-                        ret, frame = cap.read()
-                        if not ret:
-                            st.warning("Webcam frame capture failed.")
-                            break
-
-                        curr_t = time.time()
-                        fps = 1.0 / max(curr_t - prev_t, 1e-4)
-                        prev_t = curr_t
-
-                        lms = detector.detect(frame)
-                        eval_res = None
-                        detected_pose = "Scanning..."
-                        conf = 0.0
-
-                        if lms:
-                            if landmark_filter:
-                                lms = landmark_filter.filter(lms)
-
-                            detected_pose, conf, _ = classifier.classify(lms)
-                            active_pose = target_pose_name if target_pose_name else detected_pose
-                            eval_res = corrector.evaluate_posture(active_pose, lms)
-                            frame = Visualizer.draw_skeleton(frame, lms, eval_res, draw_angles=draw_angles)
-
-                            # Pose Hold Timer Logic
-                            if eval_res.overall_score >= target_score_threshold:
-                                if hold_start_t is None:
-                                    hold_start_t = curr_t
-                                current_hold_s = curr_t - hold_start_t
-                                if current_hold_s > st.session_state.best_hold_time:
-                                    st.session_state.best_hold_time = current_hold_s
-
-                                # Voice coach celebration on goal
-                                if enable_voice and int(current_hold_s) == target_hold_goal:
-                                    trigger_voice_coach(f"Target hold goal of {target_hold_goal} seconds completed! Excellent form.")
-                            else:
-                                hold_start_t = None
-                                current_hold_s = 0.0
-                                if enable_voice and eval_res.feedback_summary:
-                                    trigger_voice_coach(eval_res.feedback_summary[0])
-
-                        if show_hud:
-                            frame = Visualizer.draw_hud(frame, detected_pose, eval_res, fps=fps)
-
-                        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                        frame_slot.image(frame_rgb, use_container_width=True)
-
-                        if eval_res:
-                            with metric_slot.container():
-                                col_a, col_b, col_c, col_d = st.columns(4)
-                                col_a.metric("Active Pose", active_pose)
-                                col_b.metric("Posture Score", f"{eval_res.overall_score:.0f}%")
-                                col_c.metric("Hold Duration", f"{current_hold_s:.1f}s / {target_hold_goal}s")
-                                col_d.metric("Status", eval_res.overall_status)
-
-                            with feedback_slot.container():
-                                if eval_res.feedback_summary:
-                                    top_cues = eval_res.feedback_summary[:2]
-                                    cue_text = " • ".join(top_cues)
-                                    st.info(f"💡 **Guidance:** {cue_text}")
-
-                    cap.release()
-
-    # =========================================================================
-    # MODE 3: Media Analysis Hub (Video / Image)
-    # =========================================================================
-    elif mode == "📁 Media Analysis Hub (Video / Image)":
-        st.subheader("📁 Upload Media for In-Depth Posture Analysis")
-        uploaded_file = st.file_uploader(
-            "Upload an image (JPG, PNG) or video clip (MP4, MOV, AVI):",
-            type=["jpg", "jpeg", "png", "mp4", "mov", "avi"]
-        )
-
-        if uploaded_file is not None:
-            file_ext = uploaded_file.name.split(".")[-1].lower()
-
-            if file_ext in ["jpg", "jpeg", "png"]:
-                pil_image = Image.open(uploaded_file)
-                frame = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
-
-                with st.spinner("Processing image through MediaPipe & biomechanical kinematic model..."):
-                    lms = detector.detect(frame)
-
-                if lms:
-                    detected_pose, conf, scores = classifier.classify(lms)
-                    active_pose = target_pose_name if target_pose_name else detected_pose
-                    eval_res = corrector.evaluate_posture(active_pose, lms)
-
-                    annotated = Visualizer.draw_skeleton(frame, lms, eval_res, draw_angles=draw_angles)
-                    if show_hud:
-                        annotated = Visualizer.draw_hud(annotated, detected_pose, eval_res)
-
-                    col1, col2 = st.columns([3, 2])
-                    with col1:
-                        st.image(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB), caption=f"Analyzed {uploaded_file.name}", use_container_width=True)
-                    with col2:
-                        render_dashboard_metrics(detected_pose, conf, eval_res)
-                        render_joint_angle_gauges(eval_res)
-
-                    render_feedback_cards(eval_res)
-                else:
-                    st.warning("No human pose detected in uploaded image.")
-
+                    _h("""<div class="empty-state">
+                        <div class="empty-state-icon">🤷</div>
+                        <div class="empty-state-title">No Pose Detected</div>
+                        <div class="empty-state-desc">Make sure your full body is visible and the room is well lit.</div>
+                    </div>""")
             else:
-                # Video processing
-                tfile = tempfile.NamedTemporaryFile(delete=False, suffix=f".{file_ext}")
-                tfile.write(uploaded_file.read())
-                video_path = tfile.name
+                _h("""<div class="empty-state" style="padding-top:60px;">
+                    <div class="empty-state-icon">📸</div>
+                    <div class="empty-state-title">Take a Photo to Begin</div>
+                    <div class="empty-state-desc">Click <strong>Take Photo</strong> to capture your yoga pose.</div>
+                </div>""")
 
-                st.video(uploaded_file)
-                if st.button("🚀 Run Frame-by-Frame Kinematic Analysis"):
-                    cap = cv2.VideoCapture(video_path)
-                    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-                    st_frame_slot = st.empty()
-                    prog_bar = st.progress(0.0)
-                    status_text = st.empty()
-
-                    frame_idx = 0
-                    scores_history = []
-                    poses_detected = {}
-
-                    while cap.isOpened():
-                        ret, frame = cap.read()
-                        if not ret:
-                            break
-
-                        frame_idx += 1
-                        if frame_idx % 2 != 0:
-                            continue
-
-                        lms = detector.detect(frame)
-                        eval_res = None
-                        detected_pose = "Analyzing..."
-                        if lms:
-                            if landmark_filter:
-                                lms = landmark_filter.filter(lms)
-                            detected_pose, conf, _ = classifier.classify(lms)
-                            active_pose = target_pose_name if target_pose_name else detected_pose
-                            eval_res = corrector.evaluate_posture(active_pose, lms)
-                            scores_history.append(eval_res.overall_score)
-                            poses_detected[active_pose] = poses_detected.get(active_pose, 0) + 1
-                            frame = Visualizer.draw_skeleton(frame, lms, eval_res, draw_angles=draw_angles)
-
-                        if show_hud:
-                            frame = Visualizer.draw_hud(frame, detected_pose, eval_res)
-
-                        st_frame_slot.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), use_container_width=True)
-                        prog_bar.progress(min(1.0, frame_idx / max(total_frames, 1)))
-                        status_text.text(f"Processed frame {frame_idx}/{total_frames}...")
-
-                    cap.release()
-                    if scores_history:
-                        avg_s = np.mean(scores_history)
-                        max_s = np.max(scores_history)
-                        min_s = np.min(scores_history)
-                        st.success(f"Video analysis complete! Average Score: {avg_s:.1f}% • Peak Score: {max_s:.1f}% • Min Score: {min_s:.1f}%")
-                        st.line_chart(scores_history)
-
-    # =========================================================================
-    # MODE 4: Biomechanical Yoga Library (10 Poses)
-    # =========================================================================
-    elif mode == "📖 Biomechanical Yoga Library (10 Poses)":
-        st.subheader("📖 10 Target Yoga Asanas - Biomechanical & Anatomical Reference")
-        st.caption("Exhaustive anatomical criteria, joint degree intervals, physiological benefits, and common compensation mechanisms for all 10 evaluated poses.")
-
-        for p_name, p_data in YOGA_POSES.items():
-            with st.expander(f"🧘 {p_data['name']} ({p_data.get('difficulty', 'Beginner')})", expanded=False):
-                col_d1, col_d2 = st.columns([2, 1])
-                with col_d1:
-                    st.markdown(f"**Description:** {p_data['description']}")
-                    st.markdown(f"**Physiological Benefits:** {p_data['benefits']}")
-                with col_d2:
-                    st.markdown(f"**Difficulty Level:** `{p_data.get('difficulty', 'Beginner')}`")
-                    st.markdown(f"**Target Joints:** {len(p_data['rules'])} Monitored Vectors")
-
-                st.markdown("##### 📐 Anatomical Joint Range Rules")
-                rules_table = []
-                for r in p_data["rules"]:
-                    rules_table.append({
-                        "Joint Landmark": r.joint_name,
-                        "Biomechanical Range": f"{r.min_angle:.0f}° – {r.max_angle:.0f}°",
-                        "Insufficient Angle Cue (< Min)": r.feedback_too_low,
-                        "Excessive Angle Cue (> Max)": r.feedback_too_high,
-                    })
-                st.dataframe(rules_table, use_container_width=True)
-
-    # =========================================================================
-    # MODE 5: Workout Analytics & Export
-    # =========================================================================
-    elif mode == "📊 Workout Analytics & Export":
-        st.subheader("📊 Session Workout Analytics & Performance Summary")
-        st.caption("Review your training history, posture consistency across asanas, and export your session log.")
-
-        col_m1, col_m2, col_m3 = st.columns(3)
-        total_evals = len(st.session_state.session_history)
-        avg_score = (
-            np.mean([h["score"] for h in st.session_state.session_history])
-            if total_evals > 0 else 0.0
-        )
-
-        with col_m1:
-            st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-label">TOTAL POSES LOGGED</div>
-                <div class="metric-val" style="color: #38bdf8;">{total_evals}</div>
-                <div class="metric-sub" style="color: #64748b;">Evaluated Snapshots</div>
+    # ─────────────────── TAB 2: Continuous Stream ───────────────────────────
+    with tab_live:
+        _h("""<div class="content-card" style="padding:14px 18px;margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:600;color:#374151;">
+                📹 Continuous webcam stream with real-time pose hold tracking.
+                Set your target, click <strong>Start</strong>, and begin your practice.
             </div>
-            """, unsafe_allow_html=True)
+        </div>""")
 
-        with col_m2:
-            score_col = "#10b981" if avg_score >= 80 else ("#f59e0b" if avg_score >= 50 else "#ef4444")
-            st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-label">AVERAGE SESSION SCORE</div>
-                <div class="metric-val" style="color: {score_col};">{avg_score:.1f}%</div>
-                <div class="metric-sub" style="color: #64748b;">Biomechanical Accuracy</div>
-            </div>
-            """, unsafe_allow_html=True)
+        ctrl1, ctrl2, ctrl3 = st.columns([2, 2, 2])
+        with ctrl1:
+            run_live = st.checkbox("▶ Start Live Stream", value=False)
+        with ctrl2:
+            hold_goal = st.number_input("Target Hold (s)", 5, 120, 15, 5)
+        with ctrl3:
+            pass  # reserved for future rep counter
 
-        with col_m3:
-            st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-label">LONGEST POSE HOLD</div>
-                <div class="metric-val" style="color: #a855f7;">{st.session_state.best_hold_time:.1f}s</div>
-                <div class="metric-sub" style="color: #64748b;">Continuous Form ≥ {target_score_threshold}%</div>
-            </div>
-            """, unsafe_allow_html=True)
+        frame_slot   = st.empty()
+        metrics_slot = st.empty()
+        guide_slot   = st.empty()
 
-        st.markdown("---")
-        if total_evals > 0:
-            st.markdown("#### 📜 Practice History Log")
-            st.dataframe(st.session_state.session_history, use_container_width=True)
+        if run_live:
+            cap = cv2.VideoCapture(0)
+            if not cap.isOpened():
+                st.error("❌ Cannot access webcam. Check camera permissions in System Settings → Privacy → Camera.")
+            else:
+                prev_t = time.time()
+                hold_start, hold_s = None, 0.0
 
-            # Export summary
-            summary_txt = f"""=== YOGA POSTURE AI WORKOUT SESSION REPORT ===
-Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-Total Poses Analyzed: {total_evals}
-Average Posture Score: {avg_score:.1f}%
-Longest Continuous Form Hold: {st.session_state.best_hold_time:.1f}s
+                while run_live:
+                    ret, frame = cap.read()
+                    if not ret:
+                        break
 
-Session Details:
-"""
-            for h in st.session_state.session_history:
-                summary_txt += f"[{h['timestamp']}] {h['pose']} - Score: {h['score']}% - Status: {h['status']}\n"
+                    curr_t = time.time()
+                    fps    = 1.0 / max(curr_t - prev_t, 1e-4)
+                    prev_t = curr_t
 
-            st.download_button(
-                label="📥 Download Session Performance Report (TXT)",
-                data=summary_txt,
-                file_name=f"yoga_workout_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
-                mime="text/plain"
-            )
+                    lms     = detector.detect(frame)
+                    eval_res = None
+                    det_pose = "Scanning…"
+                    conf     = 0.0
+
+                    if lms:
+                        if landmark_filter:
+                            lms = landmark_filter.filter(lms)
+                        det_pose, conf, _ = classifier.classify(lms)
+                        active_pose = target_pose_name or det_pose
+                        eval_res    = corrector.evaluate_posture(active_pose, lms)
+                        frame       = Visualizer.draw_skeleton(frame, lms, eval_res, draw_angles)
+
+                        if eval_res.overall_score >= threshold:
+                            if hold_start is None: hold_start = curr_t
+                            hold_s = curr_t - hold_start
+                            st.session_state.best_hold_time = max(st.session_state.best_hold_time, hold_s)
+                            if enable_voice and int(hold_s) == hold_goal:
+                                trigger_voice(f"Excellent! {hold_goal} second hold complete.")
+                        else:
+                            hold_start = None; hold_s = 0.0
+                            if enable_voice and eval_res.feedback_summary:
+                                trigger_voice(eval_res.feedback_summary[0])
+
+                    if show_hud:
+                        frame = Visualizer.draw_hud(frame, det_pose, eval_res, fps=fps)
+
+                    frame_slot.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+
+                    if eval_res:
+                        sc     = eval_res.overall_score
+                        color  = score_color_class(sc)
+                        emoji  = POSE_EMOJIS.get(det_pose, "🧘")
+                        pct_hold = min(100, (hold_s / hold_goal) * 100) if hold_goal else 0
+                        with metrics_slot.container():
+                            ma, mb, mc, md = st.columns(4)
+                            for col, lbl, val, clr in [
+                                (ma, "Active Pose",   f"{emoji} {det_pose}", "#111827"),
+                                (mb, "Posture Score", f"{sc:.0f}%",          color),
+                                (mc, "Hold",          f"{hold_s:.1f}s / {hold_goal}s", "#7C3AED"),
+                                (md, "FPS",           f"{fps:.0f}",          "#6B7280"),
+                            ]:
+                                with col:
+                                    _h(f"""<div class="stat-card" style="padding:12px 14px;">
+                                        <div class="stat-card-label">{lbl}</div>
+                                        <div style="font-size:17px;font-weight:800;color:{clr};margin-top:4px;">{val}</div>
+                                    </div>""")
+
+                        with guide_slot.container():
+                            if eval_res.feedback_summary:
+                                top = eval_res.feedback_summary[0]
+                                _h(f'<div class="feedback-warn">💡 <strong>Coach:</strong> {top}</div>')
+                cap.release()
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: POSE STUDIO (10-pose sandbox)
+# ══════════════════════════════════════════════════════════════════════════════
+GEN_MAP = {
+    "Tadasana":     SamplePoseGenerator.generate_tadasana,
+    "Tree Pose":    SamplePoseGenerator.generate_tree_pose,
+    "Warrior II":   SamplePoseGenerator.generate_warrior_ii,
+    "Warrior I":    SamplePoseGenerator.generate_warrior_i,
+    "Triangle Pose":SamplePoseGenerator.generate_triangle_pose,
+    "Downward Dog": SamplePoseGenerator.generate_downward_dog,
+    "Cobra Pose":   SamplePoseGenerator.generate_cobra_pose,
+    "Chair Pose":   SamplePoseGenerator.generate_chair_pose,
+    "Plank Pose":   SamplePoseGenerator.generate_plank_pose,
+    "Child's Pose": SamplePoseGenerator.generate_childs_pose,
+}
+
+def page_pose_studio(classifier, corrector, draw_angles, show_hud, target_pose_name):
+    _h("""<div class="page-header">
+        <div class="page-header-eyebrow">Biomechanical Sandbox</div>
+        <h1 class="page-header-title">Pose Studio</h1>
+        <p class="page-header-subtitle">Inspect any of the 10 supported asanas in both correct form and common deviation modes.</p>
+    </div>""")
+
+    r1, r2 = st.columns([2, 1])
+    with r1:
+        demo_pose = st.selectbox("Select Asana", list(YOGA_POSES.keys()), index=0)
+    with r2:
+        pose_condition = st.radio("Condition", ["✅ Correct Form", "⚠️ Common Deviations"], horizontal=True)
+
+    is_correct = "Correct" in pose_condition
+    lms         = GEN_MAP[demo_pose](correct=is_correct)
+    det_pose, conf, scores = classifier.classify(lms)
+    active_pose = target_pose_name or det_pose
+    eval_res    = corrector.evaluate_posture(active_pose, lms)
+
+    canvas = SamplePoseGenerator.render_pose_frame(lms, width=800, height=560)
+    canvas = Visualizer.draw_skeleton(canvas, lms, eval_res, draw_angles)
+    if show_hud:
+        canvas = Visualizer.draw_hud(canvas, f"{det_pose} ({int(conf*100)}%)", eval_res, fps=60.0)
+
+    col_img, col_info = st.columns([3, 2], gap="large")
+    with col_img:
+        st.image(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB), use_container_width=True,
+                 caption=f"{demo_pose} — {pose_condition}")
+
+    with col_info:
+        sc    = eval_res.overall_score
+        color = score_color_class(sc)
+        emoji = POSE_EMOJIS.get(demo_pose, "🧘")
+
+        _h(f"""<div class="content-card" style="text-align:center;padding:22px;">
+            <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;">Score</div>
+            <div style="font-size:56px;font-weight:800;color:{color};letter-spacing:-2px;line-height:1.1;">{sc:.0f}<span style="font-size:22px;">%</span></div>
+            <div style="font-size:14px;font-weight:600;color:{color};">{eval_res.overall_status}</div>
+        </div>""")
+
+        _h(f"""<div class="content-card" style="margin-top:12px;">
+            <div class="stat-card-label">Detected As</div>
+            <div style="font-size:18px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
+            <div style="font-size:12px;color:#9CA3AF;">Confidence: {conf*100:.1f}%</div>""")
+        render_progress(conf * 100)
+        _h("</div>")
+
+        _h('<div style="font-size:13px;font-weight:700;color:#111827;margin:14px 0 8px;">Joint Angles</div>')
+        _render_angles(eval_res)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    _h('<div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:10px;">Correction Guidance</div>')
+    _render_feedback(eval_res)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: UPLOAD & ANALYZE
+# ══════════════════════════════════════════════════════════════════════════════
+def page_upload(detector, classifier, corrector, landmark_filter,
+                draw_angles, show_hud, target_pose_name):
+    _h("""<div class="page-header">
+        <div class="page-header-eyebrow">Media Analysis</div>
+        <h1 class="page-header-title">Upload & Analyze</h1>
+        <p class="page-header-subtitle">Upload a photo or video clip for frame-by-frame biomechanical analysis.</p>
+    </div>""")
+
+    uploaded = st.file_uploader(
+        "Drop your image (JPG/PNG) or video (MP4/MOV/AVI) here",
+        type=["jpg","jpeg","png","mp4","mov","avi"]
+    )
+
+    if not uploaded:
+        _h("""<div class="empty-state">
+            <div class="empty-state-icon">📂</div>
+            <div class="empty-state-title">No File Selected</div>
+            <div class="empty-state-desc">Upload a photo or short video of your yoga practice to get a detailed analysis.</div>
+        </div>""")
+        return
+
+    ext = uploaded.name.split(".")[-1].lower()
+
+    if ext in ["jpg","jpeg","png"]:
+        pil_img = Image.open(uploaded)
+        frame   = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
+        with st.spinner("Processing image…"):
+            lms = detector.detect(frame)
+
+        if lms:
+            det_pose, conf, _ = classifier.classify(lms)
+            active_pose = target_pose_name or det_pose
+            eval_res    = corrector.evaluate_posture(active_pose, lms)
+            ann = Visualizer.draw_skeleton(frame, lms, eval_res, draw_angles)
+            if show_hud: ann = Visualizer.draw_hud(ann, det_pose, eval_res)
+
+            c1, c2 = st.columns([3,2], gap="large")
+            with c1:
+                st.image(cv2.cvtColor(ann, cv2.COLOR_BGR2RGB), use_container_width=True,
+                         caption=f"Analyzed: {uploaded.name}")
+            with c2:
+                sc    = eval_res.overall_score
+                color = score_color_class(sc)
+                emoji = POSE_EMOJIS.get(det_pose,"🧘")
+                _h(f"""<div class="content-card" style="text-align:center;">
+                    <div class="stat-card-label">Score</div>
+                    <div style="font-size:48px;font-weight:800;color:{color};letter-spacing:-2px;">{sc:.0f}%</div>
+                    <div style="font-size:13px;font-weight:600;color:{color};">{eval_res.overall_status}</div>
+                </div>""")
+                _h(f"""<div class="content-card" style="margin-top:12px;">
+                    <div class="stat-card-label">Detected Pose</div>
+                    <div style="font-size:18px;font-weight:700;color:#111827;margin:4px 0;">{emoji} {det_pose}</div>
+                </div>""")
+                _h('<div style="font-size:13px;font-weight:700;color:#111827;margin:14px 0 8px;">Joint Angles</div>')
+                _render_angles(eval_res)
+            _h('<div style="font-size:15px;font-weight:700;color:#111827;margin:16px 0 8px;">Correction Guidance</div>')
+            _render_feedback(eval_res)
         else:
-            st.info("No postures logged yet in this session. Practice in Live Webcam or Snapshot mode to populate analytics!")
+            st.warning("No human pose detected. Try a clearer full-body image in good lighting.")
+    else:
+        tfile = tempfile.NamedTemporaryFile(delete=False, suffix=f".{ext}")
+        tfile.write(uploaded.read())
+        st.video(uploaded)
+
+        if st.button("🚀 Start Kinematic Analysis", type="primary"):
+            cap = cv2.VideoCapture(tfile.name)
+            total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+            frame_slot = st.empty()
+            prog       = st.progress(0.0)
+            status_txt = st.empty()
+            scores_hist, poses_seen = [], {}
+
+            fi = 0
+            while cap.isOpened():
+                ret, frame = cap.read()
+                if not ret: break
+                fi += 1
+                if fi % 2: continue
+
+                lms = detector.detect(frame)
+                if lms:
+                    if landmark_filter: lms = landmark_filter.filter(lms)
+                    det_pose, conf, _ = classifier.classify(lms)
+                    active_pose = target_pose_name or det_pose
+                    eval_res    = corrector.evaluate_posture(active_pose, lms)
+                    scores_hist.append(eval_res.overall_score)
+                    poses_seen[active_pose] = poses_seen.get(active_pose,0)+1
+                    frame = Visualizer.draw_skeleton(frame, lms, eval_res, draw_angles)
+                    if show_hud: frame = Visualizer.draw_hud(frame, det_pose, eval_res)
+
+                frame_slot.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), use_container_width=True)
+                prog.progress(min(1.0, fi/max(total,1)))
+                status_txt.text(f"Frame {fi}/{total}")
+
+            cap.release()
+
+            if scores_hist:
+                avg, hi, lo = np.mean(scores_hist), np.max(scores_hist), np.min(scores_hist)
+                s1,s2,s3 = st.columns(3)
+                for col, lbl, val, color in [
+                    (s1,"Average Score", f"{avg:.1f}%", score_color_class(avg)),
+                    (s2,"Peak Score",    f"{hi:.0f}%",  "#059669"),
+                    (s3,"Lowest Score",  f"{lo:.0f}%",  score_color_class(lo)),
+                ]:
+                    with col:
+                        _h(f"""<div class="stat-card" style="text-align:center;">
+                            <div class="stat-card-label">{lbl}</div>
+                            <div style="font-size:28px;font-weight:800;color:{color};margin-top:6px;">{val}</div>
+                        </div>""")
+                st.line_chart(scores_hist)
 
 
-# -----------------------------------------------------------------------------
-# UI Component Renderers
-# -----------------------------------------------------------------------------
-def render_dashboard_metrics(detected_pose: str, conf: float, eval_res: Any):
-    """Renders sleek top metric cards."""
-    col1, col2 = st.columns(2)
-    with col1:
-        st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-label">CLASSIFIED ASANA</div>
-            <div class="metric-val" style="color: #38bdf8;">{detected_pose}</div>
-            <div class="metric-sub" style="color: #64748b;">Confidence: {conf*100:.1f}%</div>
-        </div>
-        """, unsafe_allow_html=True)
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: ANALYTICS
+# ══════════════════════════════════════════════════════════════════════════════
+def page_analytics():
+    _h("""<div class="page-header">
+        <div class="page-header-eyebrow">Progress Tracking</div>
+        <h1 class="page-header-title">Analytics & Insights</h1>
+        <p class="page-header-subtitle">Deep dive into your practice trends, posture accuracy, and improvement over time.</p>
+    </div>""")
 
-    with col2:
-        score_val = eval_res.overall_score if eval_res else 0.0
-        score_color = "#10b981" if score_val >= 80 else ("#f59e0b" if score_val >= 50 else "#ef4444")
-        st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-label">POSTURE ALIGNMENT SCORE</div>
-            <div class="metric-val" style="color: {score_color};">{score_val:.0f}%</div>
-            <div class="metric-sub" style="color: {score_color}; font-weight: 700;">{eval_res.overall_status if eval_res else 'N/A'}</div>
-        </div>
-        """, unsafe_allow_html=True)
+    # ── Summary cards ─────────────────────────────────────────────────────
+    total_evals = len(st.session_state.session_history)
+    avg_score   = np.mean([h["score"] for h in st.session_state.session_history]) if total_evals else 0.0
+    best_hold   = st.session_state.best_hold_time
+
+    c1,c2,c3 = st.columns(3)
+    for col, lbl, val, icon, color in [
+        (c1, "Session Poses Logged", str(total_evals),         "📋", "#3B82F6"),
+        (c2, "Session Avg Score",    f"{avg_score:.1f}%",      "🎯", score_color_class(avg_score)),
+        (c3, "Best Hold Time",       f"{best_hold:.1f}s",      "⏱️", "#7C3AED"),
+    ]:
+        with col:
+            _h(f"""<div class="stat-card" style="text-align:center;">
+                <div style="font-size:28px;margin-bottom:8px;">{icon}</div>
+                <div class="stat-card-label">{lbl}</div>
+                <div style="font-size:28px;font-weight:800;color:{color};margin-top:4px;">{val}</div>
+            </div>""")
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # ── 7-day trend (seeded) ───────────────────────────────────────────────
+    _h("""<div class="content-card">
+        <div class="content-card-header">
+            <span class="content-card-title">7-Day Accuracy Trend</span>
+            <span class="content-card-badge">Score %</span>
+        </div>""")
+    trend_data = {d: s for d, s in zip(WEEK_DAYS, WEEK_SCORES) if s > 0}
+    if trend_data:
+        st.line_chart(trend_data, height=180)
+    else:
+        _h('<div class="empty-state" style="padding:20px;"><div class="empty-state-desc">No data yet.</div></div>')
+    _h("</div>")
+
+    # ── Session history table ─────────────────────────────────────────────
+    _h("""<div class="content-card">
+        <div class="content-card-header">
+            <span class="content-card-title">Session History</span>""")
+    if st.session_state.session_history:
+        summary = (
+            f"=== YogaVision AI — Session Report ===\n"
+            f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
+            f"Total Logged: {total_evals}  |  Avg Score: {avg_score:.1f}%  |  Best Hold: {best_hold:.1f}s\n\n"
+            + "\n".join(f"[{h['timestamp']}] {h['pose']} — {h['score']}% — {h['status']}"
+                        for h in st.session_state.session_history)
+        )
+        st.download_button("📥 Export Report", summary,
+                           f"yogavision_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
+                           "text/plain")
+    _h("</div>")
+
+    if st.session_state.session_history:
+        st.dataframe(st.session_state.session_history, use_container_width=True)
+    else:
+        _h("""<div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <div class="empty-state-title">No Session Data Yet</div>
+            <div class="empty-state-desc">Snap a photo or start the live stream to populate your analytics.</div>
+        </div>""")
+    _h("</div>")
+
+    # ── Pose-wise accuracy ─────────────────────────────────────────────────
+    if st.session_state.session_history:
+        _h("""<div class="content-card"><div class="content-card-title" style="margin-bottom:14px;">Pose-Wise Performance (This Session)</div>""")
+        by_pose: Dict[str, List[float]] = {}
+        for h in st.session_state.session_history:
+            by_pose.setdefault(h["pose"], []).append(h["score"])
+        for pose, scs in sorted(by_pose.items(), key=lambda x: -np.mean(x[1])):
+            avg_p = np.mean(scs)
+            color = score_color_class(avg_p)
+            emoji = POSE_EMOJIS.get(pose, "🧘")
+            _h(f"""<div class="chart-bar-h">
+                <div class="chart-bar-h-label">{emoji} {pose}</div>
+                <div class="chart-bar-h-track">
+                    <div class="chart-bar-h-fill" style="width:{avg_p}%;background:{color};"></div>
+                </div>
+                <div class="chart-bar-h-val" style="color:{color};">{avg_p:.0f}%</div>
+            </div>""")
+        _h("</div>")
 
 
-def render_joint_angle_gauges(eval_res: Any):
-    """Renders visual progress bar gauges for measured vs target joint angles."""
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE: POSE LIBRARY
+# ══════════════════════════════════════════════════════════════════════════════
+POSE_TARGETS = {
+    "Tadasana":     "Full body alignment, posture",
+    "Tree Pose":    "Balance, ankles, spine",
+    "Warrior II":   "Legs, hips, shoulders",
+    "Warrior I":    "Legs, hips, chest, spine",
+    "Triangle Pose":"Hips, spine, hamstrings",
+    "Downward Dog": "Hamstrings, shoulders, calves",
+    "Cobra Pose":   "Spine, chest, shoulders",
+    "Chair Pose":   "Thighs, glutes, core",
+    "Plank Pose":   "Core, arms, shoulders",
+    "Child's Pose": "Hips, back, ankles",
+}
+
+def page_pose_library():
+    _h("""<div class="page-header">
+        <div class="page-header-eyebrow">Reference Guide</div>
+        <h1 class="page-header-title">Pose Library</h1>
+        <p class="page-header-subtitle">Detailed biomechanical criteria, joint angle targets, and benefits for all 10 supported asanas.</p>
+    </div>""")
+
+    # Search + filter row
+    sc1, sc2 = st.columns([3,1])
+    with sc1:
+        search = st.text_input("🔍 Search poses…", placeholder="e.g. warrior, balance, beginner…", label_visibility="collapsed")
+    with sc2:
+        diff_filter = st.selectbox("Difficulty", ["All","Beginner","Intermediate"], label_visibility="collapsed")
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # Filter
+    filtered = {}
+    for name, data in YOGA_POSES.items():
+        if search and search.lower() not in name.lower() \
+                  and search.lower() not in data["description"].lower() \
+                  and search.lower() not in data["difficulty"].lower():
+            continue
+        if diff_filter != "All" and diff_filter.lower() not in data["difficulty"].lower():
+            continue
+        filtered[name] = data
+
+    if not filtered:
+        _h("""<div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <div class="empty-state-title">No Poses Found</div>
+            <div class="empty-state-desc">Try a different search term or clear the filter.</div>
+        </div>""")
+        return
+
+    # Cards in 3-column grid
+    items = list(filtered.items())
+    rows  = [items[i:i+3] for i in range(0, len(items), 3)]
+    for row in rows:
+        cols = st.columns(3)
+        for col, (name, data) in zip(cols, row):
+            with col:
+                emoji   = POSE_EMOJIS.get(name, "🧘")
+                diff    = data.get("difficulty","Beginner")
+                p_cls   = DIFFICULTY_COLORS.get(diff, "pill-gray")
+                targets = POSE_TARGETS.get(name, "Full body")
+                _h(f"""<div class="pose-card">
+                    <div class="pose-card-img">{emoji}</div>
+                    <div class="pose-card-body">
+                        <div class="pose-card-name">{data['name'].split('(')[0].strip()}</div>
+                        <div class="pose-card-sanskrit">({data['name'].split('(')[-1].replace(')','').strip() if '(' in data['name'] else ''})</div>
+                        <div style="margin-bottom:8px;"><span class="pill {p_cls}">{diff}</span></div>
+                        <div class="pose-card-desc" style="margin-bottom:8px;">{data['description'][:90]}…</div>
+                        <div style="font-size:11px;color:#9CA3AF;font-weight:500;">🎯 {targets}</div>
+                    </div>
+                </div>""")
+                # Expandable details
+                with st.expander("View angle rules →"):
+                    st.markdown(f"**Benefits:** {data['benefits']}")
+                    rules_rows = [{"Joint": r.joint_name,
+                                   "Range": f"{r.min_angle:.0f}°–{r.max_angle:.0f}°",
+                                   "If too low": r.feedback_too_low,
+                                   "If too high": r.feedback_too_high}
+                                  for r in data["rules"]]
+                    st.dataframe(rules_rows, use_container_width=True, hide_index=True)
+        st.markdown("<br>", unsafe_allow_html=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SHARED COMPONENT RENDERERS
+# ══════════════════════════════════════════════════════════════════════════════
+def _render_feedback(eval_res: Any):
+    if not eval_res or not eval_res.feedback_summary:
+        _h('<div class="feedback-good">✅ All joint angles are within target ranges. Great form!</div>')
+        return
+    for fb in eval_res.feedback_summary:
+        if "✓" in fb or "Good" in fb or "Outstanding" in fb or "maintained" in fb.lower():
+            _h(f'<div class="feedback-good">✅ {fb}</div>')
+        elif "slightly" in fb or "⚠️" in fb or "under-flexed" in fb or "ease" in fb.lower():
+            _h(f'<div class="feedback-warn">⚠️ {fb}</div>')
+        else:
+            _h(f'<div class="feedback-err">❌ {fb}</div>')
+
+
+def _render_angles(eval_res: Any):
     if not eval_res or not eval_res.joint_evaluations:
         return
-
-    st.markdown("##### 📐 Joint Angle Telemetry & Target Gauges")
+    _h("<div>")
     for j in eval_res.joint_evaluations:
-        # Determine deviation
-        is_ok = j.is_correct
-        val = j.measured_angle
-        min_t, max_t = j.target_min, j.target_max
-        bar_color = "#10b981" if is_ok else ("#f59e0b" if j.status == "NEEDS_IMPROVEMENT" else "#ef4444")
-        
-        # Calculate visual fill percent based on 0-180 scale
-        fill_pct = min(100.0, max(0.0, (val / 180.0) * 100))
-
-        delta_text = ""
-        if not is_ok:
-            if val < min_t:
-                delta_text = f"<span style='color:#f59e0b; font-size:0.78rem;'>({min_t - val:.0f}° under target)</span>"
-            else:
-                delta_text = f"<span style='color:#ef4444; font-size:0.78rem;'>({val - max_t:.0f}° over target)</span>"
-
-        st.markdown(f"""
-        <div class="gauge-container">
-            <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                <span style="font-weight: 600; font-size: 0.85rem; color: #f1f5f9;">{j.joint_name}</span>
-                <span style="font-size: 0.85rem; font-weight: 700; color: {bar_color};">{val:.0f}° {delta_text}</span>
-            </div>
-            <div style="font-size: 0.72rem; color: #94a3b8;">Target Range: {min_t:.0f}° – {max_t:.0f}°</div>
-            <div class="gauge-bar-bg">
-                <div class="gauge-bar-fill" style="width: {fill_pct}%; background-color: {bar_color};"></div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        ok    = j.is_correct
+        color = score_color_class(100 if ok else (50 if j.status == "NEEDS_IMPROVEMENT" else 0))
+        indicator = "●" if ok else ("◑" if j.status == "NEEDS_IMPROVEMENT" else "○")
+        _h(f"""<div class="joint-row">
+            <div style="color:{color};font-size:13px;">{indicator}</div>
+            <div class="joint-name">{j.joint_name}</div>
+            <div class="joint-angle" style="color:{color};">{j.measured_angle:.0f}°</div>
+            <div class="joint-range">{j.target_min:.0f}°–{j.target_max:.0f}°</div>
+        </div>""")
+    _h("</div>")
 
 
-def render_feedback_cards(eval_res: Any):
-    """Renders color-coded actionable corrective items."""
-    st.markdown("#### 💡 Corrective Biomechanical Guidance")
-    if not eval_res or not eval_res.feedback_summary:
-        st.info("No corrective feedback needed. All joint angles match anatomical targets!")
-        return
+# ══════════════════════════════════════════════════════════════════════════════
+# MAIN ENTRYPOINT
+# ══════════════════════════════════════════════════════════════════════════════
+def main():
+    # Sidebar settings
+    model_complexity, draw_angles, show_hud, use_smoothing, enable_voice, threshold = render_sidebar()
 
-    for fb in eval_res.feedback_summary:
-        if "✓" in fb or "Good" in fb or "Outstanding" in fb or "Alignment maintained" in fb:
-            st.markdown(f'<div class="feedback-box-good">✅ <strong>Alignment:</strong> {fb}</div>', unsafe_allow_html=True)
-        elif "⚠️" in fb or "slightly" in fb or "under-flexed" in fb or "over-extended" in fb:
-            st.markdown(f'<div class="feedback-box-warn">⚠️ <strong>Correction:</strong> {fb}</div>', unsafe_allow_html=True)
-        else:
-            st.markdown(f'<div class="feedback-box-err">❌ <strong>Correction:</strong> {fb}</div>', unsafe_allow_html=True)
+    # Shared singletons
+    detector        = get_detector(model_complexity)
+    classifier      = get_classifier()
+    corrector       = get_corrector()
+    landmark_filter = TemporalLandmarkFilter(alpha=0.65) if use_smoothing else None
+
+    # Global pose selector (for guided mode)
+    pose_sel = st.sidebar.selectbox(
+        "Guided Pose (optional)",
+        ["Auto-Detect"] + list(YOGA_POSES.keys()),
+        index=0,
+        label_visibility="visible",
+    )
+    target_pose = None if pose_sel == "Auto-Detect" else pose_sel
+
+    # Route
+    page = st.session_state.active_page
+    if page == "Dashboard":
+        page_dashboard()
+    elif page == "Live Detection":
+        page_live_detection(detector, classifier, corrector, landmark_filter,
+                            draw_angles, show_hud, enable_voice, threshold, target_pose)
+    elif page == "Pose Studio":
+        page_pose_studio(classifier, corrector, draw_angles, show_hud, target_pose)
+    elif page == "Upload & Analyze":
+        page_upload(detector, classifier, corrector, landmark_filter,
+                    draw_angles, show_hud, target_pose)
+    elif page == "Analytics":
+        page_analytics()
+    elif page == "Pose Library":
+        page_pose_library()
 
 
 if __name__ == "__main__":
