@@ -168,16 +168,16 @@ section[data-testid="stSidebar"] .stNumberInput label p {
 
 /* ══ FEATURE PILL BADGES ══ */
 .feature-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; margin-bottom: 2px; }
-.feature-pill {
+.feature-pill,
+.feature-pill-blue,
+.feature-pill-purple,
+.feature-pill-amber,
+.feature-pill-gray {
     display: inline-flex; align-items: center; gap: 5px;
     font-size: 11px; font-weight: 600; padding: 4px 10px;
     border-radius: 20px; white-space: nowrap; letter-spacing: 0.01em;
-    background: #F0FDF4; color: #059669; border: 1px solid #A7F3D0;
+    background: #F3F4F6; color: #4B5563; border: 1px solid #E5E7EB;
 }
-.feature-pill-blue   { background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; }
-.feature-pill-purple { background: #F5F3FF; color: #7C3AED; border-color: #DDD6FE; }
-.feature-pill-amber  { background: #FFFBEB; color: #D97706; border-color: #FDE68A; }
-.feature-pill-gray   { background: #F9FAFB; color: #6B7280; border-color: #E5E7EB; }
 
 /* ══ PAGE HEADER ══ */
 .page-header { margin-bottom: 20px; }
@@ -505,16 +505,16 @@ section[data-testid="stSidebar"] .stNumberInput label p {
 
 /* ══ FEATURE PILL BADGES ══ */
 .feature-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; margin-bottom: 2px; }
-.feature-pill {
+.feature-pill,
+.feature-pill-blue,
+.feature-pill-purple,
+.feature-pill-amber,
+.feature-pill-gray {
     display: inline-flex; align-items: center; gap: 5px;
     font-size: 11px; font-weight: 600; padding: 4px 10px;
     border-radius: 20px; white-space: nowrap; letter-spacing: 0.01em;
-    background: #0D2818; color: #34D399; border: 1px solid #065F46;
+    background: #21262D; color: #9CA3AF; border: 1px solid #30363D;
 }
-.feature-pill-blue   { background: #0D1B2A; color: #60A5FA; border-color: #1E3A5F; }
-.feature-pill-purple { background: #1A0D2E; color: #A78BFA; border-color: #3B2667; }
-.feature-pill-amber  { background: #2A1E0A; color: #FBBF24; border-color: #5F4A1E; }
-.feature-pill-gray   { background: #21262D; color: #8B949E; border-color: #30363D; }
 
 /* ══ PAGE HEADER ══ */
 .page-header { margin-bottom: 20px; }
@@ -875,11 +875,11 @@ POSE_BENEFITS = {
 
 SVG_ICONS = {
     "logo":     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 9v6m0 0-4 5m4-5 4 5M7 12l5-2 5 2"/></svg>',
-    "sessions": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-    "accuracy": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#059669"/></svg>',
-    "duration": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    "streak":   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
-    "reps":     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+    "sessions": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    "accuracy": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#6B7280"/></svg>',
+    "duration": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    "streak":   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    "reps":     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
 }
 
 
@@ -1212,11 +1212,13 @@ def page_dashboard():
 
     # ── KPI row ───────────────────────────────────────────────────────────────
     c1, c2, c3, c4 = st.columns(4)
+    _kpi_accent = "#30363D" if st.session_state.dark_mode else "#E5E7EB"
+    _kpi_icon_bg = "#21262D" if st.session_state.dark_mode else "#F3F4F6"
     kpis = [
-        (c1, "Total Sessions",    str(total_sessions_all),                "2 this week",   "up",      "#3B82F6", "#EFF6FF", SVG_ICONS["sessions"]),
-        (c2, "Avg Accuracy",      avg_acc,                                "3% vs last wk", "up",      "#059669", "#ECFDF5", SVG_ICONS["accuracy"]),
-        (c3, "Practice Time",     f"{st.session_state.total_practice_min}m","18 min",      "up",      "#7C3AED", "#F5F3FF", SVG_ICONS["duration"]),
-        (c4, "Current Streak",    f"{st.session_state.current_streak}d",  "Personal best", "neutral", "#D97706", "#FFFBEB", SVG_ICONS["streak"]),
+        (c1, "Total Sessions",    str(total_sessions_all),                "2 this week",   "up",      _kpi_accent, _kpi_icon_bg, SVG_ICONS["sessions"]),
+        (c2, "Avg Accuracy",      avg_acc,                                "3% vs last wk", "up",      _kpi_accent, _kpi_icon_bg, SVG_ICONS["accuracy"]),
+        (c3, "Practice Time",     f"{st.session_state.total_practice_min}m","18 min",      "up",      _kpi_accent, _kpi_icon_bg, SVG_ICONS["duration"]),
+        (c4, "Current Streak",    f"{st.session_state.current_streak}d",  "Personal best", "neutral", _kpi_accent, _kpi_icon_bg, SVG_ICONS["streak"]),
     ]
     for col, label, val, delta, dir_, accent, bg, icon_svg in kpis:
         with col:
