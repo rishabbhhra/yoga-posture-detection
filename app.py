@@ -152,8 +152,14 @@ section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
 section[data-testid="stSidebar"] .stCheckbox label p,
 section[data-testid="stSidebar"] .stSlider label p,
 section[data-testid="stSidebar"] .stSelectbox label p,
-section[data-testid="stSidebar"] .stNumberInput label p {
+section[data-testid="stSidebar"] .stNumberInput label p,
+section[data-testid="stSidebar"] .stToggle label p {
     color: #374151 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
 }
 
 /* ══ THEME TOGGLE ══ */
@@ -352,8 +358,8 @@ section[data-testid="stSidebar"] .stNumberInput label p {
 /* ══ OVERRIDE STREAMLIT DEFAULTS ══ */
 .stSelectbox > label, .stRadio > label, .stCheckbox > label,
 .stSlider > label, .stTextInput > label, .stNumberInput > label {
-    font-size: 11.5px !important; font-weight: 600 !important;
-    color: #374151 !important; text-transform: uppercase; letter-spacing: 0.05em !important;
+    font-size: 12px !important; font-weight: 500 !important;
+    color: #374151 !important; text-transform: none !important; letter-spacing: 0 !important;
 }
 .stButton > button {
     font-family: 'Inter', sans-serif !important;
@@ -489,8 +495,14 @@ section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
 section[data-testid="stSidebar"] .stCheckbox label p,
 section[data-testid="stSidebar"] .stSlider label p,
 section[data-testid="stSidebar"] .stSelectbox label p,
-section[data-testid="stSidebar"] .stNumberInput label p {
+section[data-testid="stSidebar"] .stNumberInput label p,
+section[data-testid="stSidebar"] .stToggle label p {
     color: #C9D1D9 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
 }
 
 /* ══ THEME TOGGLE ══ */
@@ -689,8 +701,8 @@ section[data-testid="stSidebar"] .stNumberInput label p {
 /* ══ OVERRIDE STREAMLIT DEFAULTS ══ */
 .stSelectbox > label, .stRadio > label, .stCheckbox > label,
 .stSlider > label, .stTextInput > label, .stNumberInput > label {
-    font-size: 11.5px !important; font-weight: 600 !important;
-    color: #C9D1D9 !important; text-transform: uppercase; letter-spacing: 0.05em !important;
+    font-size: 12px !important; font-weight: 500 !important;
+    color: #C9D1D9 !important; text-transform: none !important; letter-spacing: 0 !important;
 }
 .stSelectbox [data-baseweb="select"] { background: #0D1117 !important; color: #E6EDF3 !important; border-color: #30363D !important; }
 .stSelectbox [data-baseweb="select"] * { color: #E6EDF3 !important; }
